@@ -61,7 +61,7 @@ export const site = {
 } as const;
 
 /**
- * Réseaux sociaux officiels, tels que liés depuis tmtc.sn et groupe.tmtc.sn.
+ * Réseaux sociaux officiels, tels que communiqués par TMTC (décembre 2026).
  * Pour ajouter YouTube, Snapchat ou LinkedIn : ajouter une entrée ici, le site l'affiche partout.
  */
 export const socials: Social[] = [
@@ -77,8 +77,8 @@ export const socials: Social[] = [
   {
     key: 'instagram',
     label: 'Instagram',
-    handle: '@tahirmondialtrading',
-    url: 'https://www.instagram.com/tahirmondialtrading/',
+    handle: '@tmtcparfumerie',
+    url: 'https://www.instagram.com/tmtcparfumerie/',
     cta: 'Suivre',
     pitch: 'Arrivages, coffrets et inspirations senteurs.',
     color: '#E1306C',
@@ -86,8 +86,10 @@ export const socials: Social[] = [
   {
     key: 'facebook',
     label: 'Facebook',
-    handle: 'Tahir Mondial Trading Corporation',
-    url: 'https://www.facebook.com/tahirmondialtrading.cooporation/',
+    handle: 'Page officielle TMTC',
+    // Lien de partage Facebook : il redirige vers la page. Remplacer par l'adresse
+    // de la page (facebook.com/<nom-de-la-page>) pour activer l'aperçu intégré.
+    url: 'https://www.facebook.com/share/1JboJzjmv8/',
     cta: "J'aime la page",
     pitch: 'Promotions, lives et actualités de la boutique.',
     color: '#1877F2',

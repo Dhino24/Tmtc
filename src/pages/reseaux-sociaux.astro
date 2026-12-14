@@ -16,13 +16,15 @@ const qrs = await Promise.all(
     svg: await QRCode.toString(s.url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#3f0608', light: '#ffffff' } }),
   })),
 );
+// Le module « Page » de Facebook n'accepte qu'une adresse de page, pas un lien de partage.
+const fbEmbeddable = !/facebook\.com\/share\//.test(facebook.url);
 const fbPlugin = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(facebook.url)}&tabs=timeline&width=500&height=620&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true`;
 const shareText = `Découvrez TMTC, parfumerie au Sénégal : ${site.url}`;
 ---
 <Base
   socialBand={false}
   title="TMTC sur les réseaux sociaux — TikTok, Instagram, Facebook, WhatsApp"
-  description="Suivez TMTC sur TikTok (@tmtc010), Instagram (@tahirmondialtrading), Facebook et WhatsApp : nouveautés, arrivages, promotions et conseils parfums."
+  description={`Suivez TMTC sur TikTok (${tiktok.handle}), Instagram (${instagram.handle}), Facebook et WhatsApp : nouveautés, arrivages, promotions et conseils parfums.`}
 >
   <SocialHub
     headingLevel="h1"
@@ -60,15 +62,21 @@ const shareText = `Découvrez TMTC, parfumerie au Sénégal : ${site.url}`;
           <div><h2>Notre page Facebook</h2><p>{facebook.handle}</p></div>
         </header>
         <div class="feed__frame" data-embed-host>
-          <template>
+          {fbEmbeddable && <template>
             <iframe src={fbPlugin} width="500" height="620" style="border:none;overflow:hidden;width:100%;max-width:500px" scrolling="no" allow="clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy" title="Page Facebook de TMTC"></iframe>
-          </template>
+          </template>}
           <div class="feed__placeholder">
             <Icon name="facebook" size={40} />
             <p>Publications, lives et promotions de la boutique.</p>
-            <button class="btn btn--primary" type="button" data-embed="">Afficher la page Facebook</button>
-            <a class="link-arrow" href={facebook.url} target="_blank" rel="noopener">Ou ouvrir Facebook <Icon name="arrow-right" /></a>
-            <small>En affichant ce contenu, vous acceptez les cookies de Facebook.</small>
+            {fbEmbeddable ? (
+              <>
+                <button class="btn btn--primary" type="button" data-embed="">Afficher la page Facebook</button>
+                <a class="link-arrow" href={facebook.url} target="_blank" rel="noopener">Ou ouvrir Facebook <Icon name="arrow-right" /></a>
+                <small>En affichant ce contenu, vous acceptez les cookies de Facebook.</small>
+              </>
+            ) : (
+              <a class="btn btn--primary" href={facebook.url} target="_blank" rel="noopener"><Icon name="facebook" /> Voir notre page Facebook</a>
+            )}
           </div>
         </div>
       </article>

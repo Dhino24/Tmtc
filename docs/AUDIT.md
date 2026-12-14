@@ -39,16 +39,25 @@ Sources consultées : `https://tmtc.sn` (pages publiques et API WooCommerce Stor
 
 ## 3. Réseaux sociaux associés à TMTC
 
+Comptes officiels communiqués par TMTC (décembre 2026), utilisés sur le nouveau site :
+
 | Réseau | Compte | Lien |
 | --- | --- | --- |
 | TikTok | @tmtc010 | https://www.tiktok.com/@tmtc010 |
-| Instagram | @tahirmondialtrading | https://www.instagram.com/tahirmondialtrading/ |
-| Facebook | Tahir Mondial Trading Corporation | https://www.facebook.com/tahirmondialtrading.cooporation/ |
+| Instagram | @tmtcparfumerie | https://www.instagram.com/tmtcparfumerie/ |
+| Facebook | page officielle TMTC | https://www.facebook.com/share/1JboJzjmv8/ (lien de partage) |
 | WhatsApp | +221 77 425 87 87 | https://wa.me/221774258787 |
 
-Ces quatre comptes sont liés depuis tmtc.sn et depuis groupe.tmtc.sn. Aucun compte officiel **YouTube**, **Snapchat** ni **LinkedIn** n'a été trouvé, ni sur les deux sites ni dans les recherches publiques. S'ils existent, il suffit de les ajouter dans `src/data/site.ts` (voir le README).
+Les paramètres de suivi ajoutés par les applications lors du partage (`?hvrq=…`, `?mibextid=…`) ont été retirés des liens.
 
-> À noter : l'URL Facebook contient la faute « cooporation ». C'est l'adresse réelle de la page, elle est donc conservée telle quelle.
+**Comptes liés depuis l'ancien site, à mettre à jour sur tmtc.sn et groupe.tmtc.sn :**
+
+- Instagram @tahirmondialtrading (https://www.instagram.com/tahirmondialtrading/) ;
+- Facebook « Tahir Mondial Trading Corporation » (https://www.facebook.com/tahirmondialtrading.cooporation/).
+
+**À fournir :** l'adresse définitive de la page Facebook (`facebook.com/<nom-de-la-page>`). Le lien de partage fonctionne pour les visiteurs, mais il ne permet pas d'afficher la page Facebook intégrée sur `/reseaux-sociaux/` et il est moins bien compris par Google. Il suffit ensuite de remplacer l'URL dans `src/data/site.ts`.
+
+Aucun compte officiel **YouTube**, **Snapchat** ni **LinkedIn** n'a été trouvé, ni sur les deux sites ni dans les recherches publiques. S'ils existent, il suffit de les ajouter dans `src/data/site.ts` (voir le README).
 
 ## 4. Problèmes de données du catalogue
 
@@ -82,6 +91,7 @@ Ces points viennent de WooCommerce. La synchronisation les reprend tels quels, d
 - [ ] **Frais de livraison hors Dakar.** Seul le forfait de 2.000 FCFA est configuré. Le nouveau panier affiche « À confirmer » pour les autres régions.
 - [ ] **Remboursement sous 30 jours,** annoncé sur groupe.tmtc.sn. Cette promesse n'a pas été reprise sans validation.
 - [ ] **Témoignages clients** du site du groupe : ils semblent génériques et n'ont pas été repris.
+- [ ] **Adresse de la page Facebook** (`facebook.com/<nom-de-la-page>`), à la place du lien de partage.
 - [ ] **Comptes YouTube, Snapchat ou LinkedIn :** à communiquer s'ils existent.
 - [ ] **Numéro WhatsApp de commande :** les commandes partent vers le +221 77 425 87 87. À confirmer.
 - [ ] **Chiffres du groupe** (120 collaborateurs, 2 usines, objectif 2028) : à valider avant publication.
