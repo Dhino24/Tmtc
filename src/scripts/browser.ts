@@ -1,5 +1,5 @@
 // Recherche, filtres, tri et pagination « afficher plus » de la boutique, côté navigateur.
-interface P { s: string; n: string; p: number; r: number; i: string; c: string[]; o: number }
+interface P { s: string; n: string; p: number; r: number; i: string; c: string[]; o: number; m?: string; k?: string }
 interface Index { cats: Record<string, { n: string; p: number }>; products: P[] }
 
 let indexPromise: Promise<Index> | null = null;
@@ -14,17 +14,18 @@ function card(p: P, cats: Index['cats']) {
   const cat = catSlug && cats[catSlug] ? cats[catSlug].n : '';
   const url = `/produit/${p.s}/`;
   const action = p.p > 0
-    ? `<button class="pcard__add" type="button" aria-label="Ajouter ${esc(p.n)} au panier" data-add-to-cart data-slug="${esc(p.s)}" data-name="${esc(p.n)}" data-price="${p.p}" data-image="${esc(p.i)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`
-    : `<a class="pcard__add" href="${url}" aria-label="Demander le prix de ${esc(p.n)}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.3-4.5A8.5 8.5 0 1 1 20.5 12z"/></svg></a>`;
+    ? `<button class="pcard__add" type="button" aria-label="Ajouter ${esc(p.n)} au panier" data-add-to-cart data-slug="${esc(p.s)}" data-name="${esc(p.n)}" data-price="${p.p}" data-image="${esc(p.i)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter au panier</span></button>`
+    : `<a class="pcard__add" href="${url}" aria-label="Demander le prix de ${esc(p.n)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.3-4.5A8.5 8.5 0 1 1 20.5 12z"/></svg><span>Prix sur demande</span></a>`;
   return `<article class="pcard">
-    <a class="pcard__media" href="${url}" tabindex="-1" aria-hidden="true">${p.i ? `<img src="${esc(p.i)}" alt="" width="450" height="450" loading="lazy" decoding="async" />` : ''}${p.r ? '<span class="badge badge--sale pcard__badge">Promo</span>' : ''}</a>
+    <div class="pcard__visual">
+      <a class="pcard__media" href="${url}" tabindex="-1" aria-hidden="true">${p.i ? `<img src="${esc(p.i)}" alt="" width="450" height="450" loading="lazy" decoding="async" />` : ''}${p.r ? '<span class="badge badge--sale pcard__badge">Promo</span>' : ''}</a>
+      ${action}
+    </div>
     <div class="pcard__body">
       ${cat ? `<span class="pcard__cat">${esc(cat)}</span>` : ''}
       <h3 class="pcard__name"><a href="${url}">${esc(p.n)}</a></h3>
-      <div class="pcard__foot">
-        <p class="pcard__price">${p.r ? `<del>${fmt(p.r)}</del>` : ''}<span>${fmt(p.p)}</span></p>
-        ${action}
-      </div>
+      ${p.m ? `<span class="pcard__meta">${esc(p.m)}</span>` : ''}
+      <p class="pcard__price">${p.r ? `<del>${fmt(p.r)}</del>` : ''}<span>${fmt(p.p)}</span></p>
     </div>
   </article>`;
 }
@@ -71,7 +72,7 @@ export function initBrowser(root: HTMLElement) {
       if (!Number.isNaN(min) && p.p < min) return false;
       if (!Number.isNaN(max) && p.p >= max) return false;
       if (tokens.length) {
-        const hay = norm(p.n + ' ' + p.c.map((c) => data!.cats[c]?.n || c).join(' '));
+        const hay = norm(p.n + ' ' + p.c.map((c) => data!.cats[c]?.n || c).join(' ') + ' ' + (p.k || ''));
         if (!tokens.every((t) => hay.includes(t))) return false;
       }
       return true;

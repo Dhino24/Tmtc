@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
 import { site, whatsappLink } from '../../data/site';
-import { products, formatPrice, primaryCategory, universeOf, related, type Product } from '../../lib/catalog';
+import { products, formatPrice, primaryCategory, universeOf, related, fragranceOf, productMeta, type Product } from '../../lib/catalog';
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -15,6 +15,14 @@ const cat = primaryCategory(p);
 const u = universeOf(p);
 const rel = related(p, 10);
 const hasPrice = p.price > 0;
+const f = fragranceOf(p);
+const meta = productMeta(p);
+const tiers = [
+  { label: 'Notes de tête', when: 'À l’ouverture', text: f.top },
+  { label: 'Notes de cœur', when: 'Le cœur du parfum', text: f.heart },
+  { label: 'Notes de fond', when: 'Le sillage', text: f.base },
+].filter((t) => t.text);
+const hasNotes = tiers.length >= 2;
 const orderMsg = hasPrice
   ? `Bonjour TMTC, je souhaite commander : ${p.name} (${formatPrice(p.price)}).\n${url}`
   : `Bonjour TMTC, quel est le prix de : ${p.name} ?\n${url}`;
@@ -87,8 +95,14 @@ const jsonLd = [
       </div>
 
       <div class="pdp__info">
-        {cat && <a class="badge badge--soft" href={`/categorie/${cat.slug}/`}>{cat.name}</a>}
+        {cat && <a class="pdp__cat" href={`/categorie/${cat.slug}/`}>{cat.name}</a>}
         <h1 class="pdp__title">{p.name}</h1>
+        {(meta || hasNotes) && (
+          <p class="pdp__meta">
+            {meta && <span>{meta}</span>}
+            {hasNotes && <a href="#pyramide">Pyramide olfactive <Icon name="chevron-down" size={14} /></a>}
+          </p>
+        )}
         <div class="pdp__price">
           {p.onSale && <del>{formatPrice(p.regularPrice)}</del>}
           <strong>{formatPrice(p.price)}</strong>
@@ -131,13 +145,43 @@ const jsonLd = [
       </div>
     </div>
 
-    {desc && (
+  </div>
+
+  {hasNotes && (
+    <section class="section section--noir olfactive" id="pyramide">
+      <div class="container olfactive__inner">
+        <div class="olfactive__head">
+          <p class="eyebrow">Pyramide olfactive</p>
+          <h2>Le sillage de {p.name.replace(/ Parfum.*$/, '')}</h2>
+          <p>Un parfum se dévoile en trois temps : les notes de tête à l’ouverture, puis le cœur, et enfin le fond, qui forme le sillage.</p>
+          <svg class="olfactive__pyramid" viewBox="0 0 240 200" aria-hidden="true">
+            <path d="M120 8 L156 70 H84 Z" fill="rgba(217,192,141,0.55)" />
+            <path d="M80 78 H160 L196 140 H44 Z" fill="rgba(217,192,141,0.3)" />
+            <path d="M40 148 H200 L232 196 H8 Z" fill="rgba(217,192,141,0.14)" />
+            <path d="M120 8 L232 196 H8 Z" fill="none" stroke="#d9c08d" stroke-width="0.8" />
+          </svg>
+        </div>
+        <ol class="olfactive__tiers">
+          {tiers.map((t) => (
+            <li>
+              <span class="olfactive__label">{t.label}</span>
+              <span class="olfactive__when">{t.when}</span>
+              <p>{t.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {desc && (
+    <div class="container">
       <section class="pdp__desc">
         <h2>Description</h2>
         <div class="prose" set:html={desc} />
       </section>
-    )}
-  </div>
+    </div>
+  )}
 
   {rel.length > 0 && (
     <section class="section section--white">
@@ -178,37 +222,58 @@ const jsonLd = [
   @media (max-width: 900px) { .pdp__grid { grid-template-columns: minmax(0, 1fr); } }
 
   .gallery { position: sticky; top: calc(var(--header-h) + 64px); display: grid; gap: 12px; }
-  .gallery__main { position: relative; aspect-ratio: 1; background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
-  .gallery__main img { width: 100%; height: 100%; object-fit: contain; padding: 4%; }
+  .gallery__main { position: relative; aspect-ratio: 1; background: var(--noir-2); border-radius: var(--radius-lg); overflow: hidden; display: grid; place-items: center; }
+  .gallery__main::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(217, 192, 141, 0.35); pointer-events: none; }
+  .gallery__main img { width: 100%; height: 100%; object-fit: cover; }
   .gallery__badge { position: absolute; top: 16px; left: 16px; }
   .gallery__thumbs { display: flex; gap: 10px; }
-  .gallery__thumb { width: 78px; height: 78px; padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); background: #fff; }
-  .gallery__thumb[aria-pressed='true'] { border-color: var(--red-700); }
+  .gallery__thumb { width: 78px; height: 78px; padding: 0; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); background: var(--noir-2); }
+  .gallery__thumb[aria-pressed='true'] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
   .gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 900px) { .gallery { position: static; } }
 
   .pdp__info { display: grid; gap: 18px; justify-items: start; }
   .pdp__info > .btn { justify-self: stretch; }
-  .pdp__title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0; }
-  .pdp__price { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-  .pdp__price strong { font-size: 1.9rem; color: var(--red-700); font-family: var(--font-display); }
+  .pdp__cat { font-size: 0.66rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-700); }
+  .pdp__cat:hover { color: var(--ink); }
+  .pdp__title { font-size: clamp(2.1rem, 3.8vw, 3.2rem); margin: -6px 0 0; line-height: 1.04; }
+  .pdp__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: -4px 0 0; color: var(--muted); letter-spacing: 0.04em; }
+  .pdp__meta a { display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--gold); padding-bottom: 2px; }
+  .pdp__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; padding-block: 6px; }
+  .pdp__price strong { font-size: 1.7rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink); }
   .pdp__price del { color: var(--muted); }
-  .pdp__intro { font-size: 0.95rem; }
+  .pdp__intro { font-size: 0.98rem; }
   .pdp__intro :global(p:last-child) { margin: 0; }
   .pdp__buy { display: flex; gap: 12px; width: 100%; }
   .pdp__add { flex: 1; }
-  .qty--lg { height: 48px; }
-  .qty--lg button { width: 44px; height: 46px; font-size: 1.2rem; }
-  .qty--lg input { width: 44px; border: 0; text-align: center; font-weight: 700; background: none; -moz-appearance: textfield; appearance: textfield; }
+  .qty--lg { height: 52px; }
+  .qty--lg button { width: 44px; height: 50px; font-size: 1.2rem; }
+  .qty--lg input { width: 44px; border: 0; text-align: center; font-weight: 500; background: none; -moz-appearance: textfield; appearance: textfield; }
   .qty--lg input::-webkit-outer-spin-button, .qty--lg input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .pdp__perks { list-style: none; margin: 4px 0 0; padding: 16px 18px; display: grid; gap: 12px; width: 100%; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.86rem; }
+  .pdp__perks { list-style: none; margin: 4px 0 0; padding: 18px 0; display: grid; gap: 12px; width: 100%; border-block: 1px solid var(--line); font-size: 0.88rem; }
   .pdp__perks li { display: flex; gap: 12px; align-items: flex-start; color: var(--ink-2); }
-  .pdp__perks :global(svg) { color: var(--red-700); flex: none; margin-top: 1px; }
-  .pdp__share { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 600; }
-  .share-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--white); color: var(--brand); transition: all 0.2s; font-size: 0.7rem; letter-spacing: 0; text-transform: none; }
+  .pdp__perks :global(svg) { color: var(--gold-700); flex: none; margin-top: 1px; }
+  .pdp__share { display: flex; align-items: center; gap: 10px; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.24em; color: var(--muted); font-weight: 500; }
+  .share-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: transparent; color: var(--brand); transition: all 0.25s; font-size: 0.7rem; letter-spacing: 0; text-transform: none; }
   .share-btn:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
-  .pdp__follow { width: 100%; padding: 16px 18px; border-radius: var(--radius); background: linear-gradient(135deg, var(--red-50), var(--gold-100)); display: grid; gap: 10px; }
-  .pdp__follow p { margin: 0; font-size: 0.86rem; font-weight: 500; }
-  .pdp__desc { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .pdp__follow { width: 100%; padding: 18px 20px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); display: grid; gap: 12px; }
+  .pdp__follow p { margin: 0; font-size: 0.88rem; }
+
+  .olfactive__inner { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .olfactive__head h2 { margin: 14px 0 12px; }
+  .olfactive__head p { color: var(--ink-2); max-width: 46ch; }
+  .olfactive__pyramid { width: min(240px, 60%); margin-top: 28px; }
+  .olfactive__tiers { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+  .olfactive__tiers li { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .olfactive__label { font-family: var(--font-display); font-style: italic; font-size: 1.3rem; color: var(--gold-300); line-height: 1.2; }
+  .olfactive__when { grid-column: 1; font-size: 0.62rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  .olfactive__tiers p { grid-column: 2; grid-row: 1 / span 2; margin: 0; color: var(--ink); font-size: 1.02rem; }
+  @media (max-width: 860px) {
+    .olfactive__inner { grid-template-columns: minmax(0, 1fr); }
+    .olfactive__pyramid { display: none; }
+    .olfactive__tiers li { grid-template-columns: minmax(0, 1fr); }
+    .olfactive__tiers p { grid-column: 1; grid-row: auto; margin-top: 10px; }
+  }
+  .pdp__desc { padding-block: clamp(48px, 6vw, 80px); }
   .pdp__desc h2 { font-size: 1.8rem; }
 </style>

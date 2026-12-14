@@ -1,5 +1,6 @@
 import catalog from '../data/catalog.json';
 import { universes, type Universe } from '../data/universes';
+import { cleanDescription, fragranceProfile, type FragranceProfile } from './fragrance';
 
 export interface ProductImage {
   src: string;
@@ -32,7 +33,18 @@ export interface Category {
   description: string;
 }
 
-export const products = catalog.products as Product[];
+export const products = (catalog.products as Product[]).map((p) => ({
+  ...p,
+  description: cleanDescription(p.description),
+  shortDescription: cleanDescription(p.shortDescription),
+}));
+
+const profiles = new Map<string, FragranceProfile>();
+/** Fiche olfactive (notes, contenance, concentration) lue dans la description. */
+export function fragranceOf(p: Product): FragranceProfile {
+  if (!profiles.has(p.slug)) profiles.set(p.slug, fragranceProfile(p));
+  return profiles.get(p.slug)!;
+}
 export const categories = (catalog.categories as Category[]).filter((c) =>
   products.some((p) => p.categories.includes(c.slug)),
 );
@@ -87,6 +99,8 @@ export function compactIndex() {
     i: p.images[0]?.thumb || '',
     c: p.categories,
     o: p.inStock ? 1 : 0,
+    m: productMeta(p),
+    k: noteKeywords(p).join(' '),
   }));
 }
 
@@ -95,4 +109,23 @@ export function featured(slugs: string[], n = 8) {
   return productsIn(slugs)
     .filter((p) => p.price > 0 && p.images.length)
     .slice(0, n);
+}
+
+/** Ligne descriptive courte : « Eau de parfum · 100 ml ». */
+export function productMeta(p: Product) {
+  const f = fragranceOf(p);
+  return [f.concentration, f.volume].filter(Boolean).join(' · ');
+}
+
+/** Notes reconnues dans la pyramide olfactive, pour la recherche et l'exploration par note. */
+export const NOTES = [
+  'oud', 'musc', 'ambre', 'vanille', 'rose', 'jasmin', 'santal', 'bergamote', 'safran', 'patchouli', 'cuir', 'encens',
+  'tonka', 'cèdre', 'caramel', 'praliné', "fleur d'oranger", 'iris', 'lavande', 'cardamome', 'poivre', 'cannelle',
+  'vétiver', 'miel', 'café', 'tabac', 'myrrhe', 'litchi', 'framboise', 'pomme', 'citron', 'mandarine', 'noix de coco', 'pêche',
+];
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'");
+export function noteKeywords(p: Product) {
+  const f = fragranceOf(p);
+  const text = fold([f.top, f.heart, f.base].filter(Boolean).join(' '));
+  return text ? NOTES.filter((n) => new RegExp(`\\b${fold(n)}`).test(text)) : [];
 }

@@ -101,7 +101,7 @@ const commitments = [
 <style>
   .kpis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .kpis li { padding: 28px 24px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); display: grid; gap: 4px; }
-  .kpis li:nth-child(1), .kpis li:nth-child(4) { background: var(--red-700); color: #fff; border-color: var(--red-700); }
+  .kpis li:nth-child(1), .kpis li:nth-child(4) { background: var(--noir); color: #f3ede4; border-color: var(--noir); }
   .kpis strong { font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1; color: var(--red-700); }
   .kpis li:nth-child(1) strong, .kpis li:nth-child(4) strong { color: var(--gold-300); }
   .kpis span { font-size: 0.86rem; }
@@ -128,5 +128,5 @@ const commitments = [
   @media (max-width: 720px) { .commit { grid-template-columns: 1fr; } }
   .partners { margin-top: 40px; text-align: center; }
   .partners ul { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .partners li { padding: 10px 18px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-family: var(--font-display); font-style: italic; font-size: 1.05rem; }
+  .partners li { padding: 10px 18px; border-radius: var(--radius-sm); background: var(--white); border: 1px solid var(--line); font-family: var(--font-display); font-style: italic; font-size: 1.05rem; }
 </style>

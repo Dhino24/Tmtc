@@ -26,6 +26,17 @@ L'audit de l'ancien site et les points à faire confirmer sont dans [`docs/AUDIT
 | Toutes les pages | bandeau sombre en pied de page et bouton WhatsApp flottant |
 | `/reseaux-sociaux/` | vidéos TikTok et page Facebook intégrées (chargées seulement au clic, par respect des cookies), carte Instagram, partage, QR codes imprimables pour le showroom |
 
+## Design
+
+Direction « maison de parfum » : noir, or champagne et bordeaux du logo, sur fond porcelaine.
+
+- **Typographies :** Bodoni Moda pour les titres, Jost pour le texte (paquets `@fontsource-variable`, servis par le site).
+- **Cartes produit :** photo plein cadre, nom en Bodoni, ligne « concentration · contenance », bouton « Ajouter au panier » qui apparaît au survol (bouton rond sur mobile).
+- **Accueil :** trois flacons présentés en arches (`public/images/hero/`), sélection « Signatures » avec pyramide olfactive, exploration par note (ambre, musc, oud, rose…).
+- **Fiche produit :** galerie sur fond noir et section « Pyramide olfactive ».
+- **Fiche olfactive :** `src/lib/fragrance.ts` lit dans les descriptions WooCommerce les notes de tête, de cœur et de fond, la contenance et la concentration. Rien n'est inventé : un champ absent du texte n'est pas affiché. Le même module retire les citations collées depuis Google (« makeup.fr +3 »).
+- **Bandeaux sombres :** la classe `section--noir` (ou `on-noir`) inverse les couleurs du texte pour tous les composants qu'elle contient.
+
 ## Commandes
 
 ```bash
