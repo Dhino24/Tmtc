@@ -51,6 +51,10 @@ npm run sync      # re-télécharger le catalogue depuis tmtc.sn
 
 ## Mise en ligne (Netlify)
 
+Site de test : **https://tmtc-refonte.netlify.app** (projet Netlify « tmtc-refonte »).
+
+Sur ce projet, la variable d'environnement `NOINDEX=1` ajoute une balise `noindex` à chaque page, pour que Google n'indexe pas l'adresse de test. **Supprimez-la avant de passer le domaine tmtc.sn sur ce site.**
+
 `netlify.toml` est prêt : commande `npm run build`, dossier publié `dist`, Node 22, en-têtes de cache. Pour mettre à jour le catalogue chaque jour, deux options :
 
 - un « build hook » Netlify déclenché par WooCommerce ;
