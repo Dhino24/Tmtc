@@ -1,0 +1,181 @@
+---
+import QRCode from 'qrcode';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import SocialHub from '../components/SocialHub.astro';
+import { site, socials } from '../data/site';
+
+const get = (k: string) => socials.find((s) => s.key === k)!;
+const tiktok = get('tiktok');
+const facebook = get('facebook');
+const instagram = get('instagram');
+
+const qrs = await Promise.all(
+  socials.map(async (s) => ({
+    ...s,
+    svg: await QRCode.toString(s.url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#3f0608', light: '#ffffff' } }),
+  })),
+);
+const fbPlugin = `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(facebook.url)}&tabs=timeline&width=500&height=620&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true`;
+const shareText = `Découvrez TMTC, parfumerie au Sénégal : ${site.url}`;
+---
+<Base
+  socialBand={false}
+  title="TMTC sur les réseaux sociaux — TikTok, Instagram, Facebook, WhatsApp"
+  description="Suivez TMTC sur TikTok (@tmtc010), Instagram (@tahirmondialtrading), Facebook et WhatsApp : nouveautés, arrivages, promotions et conseils parfums."
+>
+  <SocialHub
+    headingLevel="h1"
+    title="TMTC sur les réseaux sociaux"
+    intro="Suivez nos vidéos, nos arrivages et nos offres. Une question sur un parfum ? Écrivez-nous directement sur WhatsApp : nous répondons de 8h à 20h, 7 jours sur 7."
+  />
+
+  <!-- Fils intégrés, chargés uniquement à la demande -->
+  <section class="section">
+    <div class="container feeds">
+      <article class="feed">
+        <header class="feed__head">
+          <span class="feed__icon feed__icon--tiktok"><Icon name="tiktok" size={22} /></span>
+          <div><h2>Nos vidéos TikTok</h2><p>{tiktok.handle} · {tiktok.pitch}</p></div>
+        </header>
+        <div class="feed__frame" data-embed-host>
+          <template>
+            <blockquote class="tiktok-embed" cite={tiktok.url} data-unique-id="tmtc010" data-embed-type="creator" style="max-width:780px;min-width:288px;margin:0">
+              <section><a target="_blank" rel="noopener" href={`${tiktok.url}?refer=creator_embed`}>{tiktok.handle}</a></section>
+            </blockquote>
+          </template>
+          <div class="feed__placeholder">
+            <Icon name="play" size={40} />
+            <p>Affichez nos dernières vidéos directement ici.</p>
+            <button class="btn btn--primary" type="button" data-embed="https://www.tiktok.com/embed.js">Afficher les vidéos TikTok</button>
+            <a class="link-arrow" href={tiktok.url} target="_blank" rel="noopener">Ou ouvrir TikTok <Icon name="arrow-right" /></a>
+            <small>En affichant ce contenu, vous acceptez les cookies de TikTok.</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed">
+        <header class="feed__head">
+          <span class="feed__icon" style="background:#1877F2"><Icon name="facebook" size={22} /></span>
+          <div><h2>Notre page Facebook</h2><p>{facebook.handle}</p></div>
+        </header>
+        <div class="feed__frame" data-embed-host>
+          <template>
+            <iframe src={fbPlugin} width="500" height="620" style="border:none;overflow:hidden;width:100%;max-width:500px" scrolling="no" allow="clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy" title="Page Facebook de TMTC"></iframe>
+          </template>
+          <div class="feed__placeholder">
+            <Icon name="facebook" size={40} />
+            <p>Publications, lives et promotions de la boutique.</p>
+            <button class="btn btn--primary" type="button" data-embed="">Afficher la page Facebook</button>
+            <a class="link-arrow" href={facebook.url} target="_blank" rel="noopener">Ou ouvrir Facebook <Icon name="arrow-right" /></a>
+            <small>En affichant ce contenu, vous acceptez les cookies de Facebook.</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed feed--insta">
+        <header class="feed__head">
+          <span class="feed__icon feed__icon--insta"><Icon name="instagram" size={22} /></span>
+          <div><h2>Instagram</h2><p>{instagram.handle}</p></div>
+        </header>
+        <div class="insta">
+          <div class="insta__grid" aria-hidden="true">
+            <img src="/images/univers-parfums.webp" alt="" loading="lazy" />
+            <img src="/images/ambiance-produits.webp" alt="" loading="lazy" />
+            <img src="/images/univers-thiouraye.webp" alt="" loading="lazy" />
+            <img src="/images/univers-huiles.webp" alt="" loading="lazy" />
+            <img src="/images/univers-soins.webp" alt="" loading="lazy" />
+            <img src="/images/ambiance-soins.webp" alt="" loading="lazy" />
+          </div>
+          <div class="insta__cta">
+            <p>Arrivages, coffrets et inspirations senteurs : abonnez-vous et identifiez <strong>{instagram.handle}</strong> dans vos stories.</p>
+            <a class="btn btn--primary" href={instagram.url} target="_blank" rel="noopener"><Icon name="instagram" /> Suivre {instagram.handle}</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="feed feed--share">
+        <header class="feed__head">
+          <span class="feed__icon" style="background:var(--gold)"><Icon name="share" size={22} /></span>
+          <div><h2>Partagez TMTC</h2><p>Faites découvrir la boutique à vos proches.</p></div>
+        </header>
+        <div class="share">
+          <a class="btn btn--whatsapp" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener"><Icon name="whatsapp" /> Partager sur WhatsApp</a>
+          <a class="btn btn--ghost" style="--bd:#1877F2;--fg:#1877F2" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(site.url)}`} target="_blank" rel="noopener"><Icon name="facebook" /> Partager sur Facebook</a>
+          <button class="btn btn--ghost" type="button" data-copy={site.url} data-native-share data-title="TMTC" data-url={site.url}><Icon name="link" /> Copier le lien du site</button>
+        </div>
+        <ul class="tips" role="list">
+          <li><Icon name="tiktok" size={16} /><span>Identifiez <strong>{tiktok.handle}</strong> dans vos vidéos TikTok</span></li>
+          <li><Icon name="instagram" size={16} /><span>Mentionnez <strong>{instagram.handle}</strong> sur Instagram</span></li>
+          <li><Icon name="whatsapp" size={16} /><span>Enregistrez notre numéro <strong>{site.whatsapp.display}</strong> pour voir nos statuts</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- QR codes imprimables pour le showroom, les sacs et les flyers -->
+  <section class="section section--white qr-section" id="qr-codes">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">En boutique</p>
+          <h2>Scannez pour nous suivre</h2>
+          <p>QR codes prêts à imprimer pour le showroom, les sacs, les cartes de visite et les flyers.</p>
+        </div>
+        <button class="btn btn--ghost" type="button" onclick="window.print()"><Icon name="qr" /> Imprimer l’affiche</button>
+      </div>
+      <ul class="qr-grid" role="list">
+        {qrs.map((q) => (
+          <li class="qr" style={`--brand:${q.color}`}>
+            <div class="qr__code" set:html={q.svg} />
+            <div class="qr__label"><Icon name={q.key} size={18} /><strong>{q.label}</strong></div>
+            <span>{q.handle}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .feeds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 900px) { .feeds { grid-template-columns: 1fr; } }
+  .feed { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(18px, 3vw, 28px); display: grid; gap: 18px; align-content: start; }
+  .feed__head { display: flex; gap: 14px; align-items: center; }
+  .feed__head h2 { font-size: 1.4rem; margin: 0; }
+  .feed__head p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+  .feed__icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; flex: none; }
+  .feed__icon--tiktok { background: #000; box-shadow: -2px -2px 0 #25F4EE, 2px 2px 0 #FE2C55; }
+  .feed__icon--insta { background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+  .feed__frame { min-height: 420px; display: grid; place-items: center; border-radius: var(--radius); background: var(--cream); overflow: hidden; }
+  .feed__placeholder { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 32px 20px; color: var(--muted); }
+  .feed__placeholder > :global(svg) { color: var(--red-700); }
+  .feed__placeholder p { margin: 0; color: var(--ink-2); }
+  .feed__placeholder small { font-size: 0.74rem; }
+
+  .insta { display: grid; gap: 16px; }
+  .insta__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border-radius: var(--radius); overflow: hidden; }
+  .insta__grid img { aspect-ratio: 1; object-fit: cover; width: 100%; }
+  .insta__cta { display: grid; gap: 12px; justify-items: start; }
+  .insta__cta p { margin: 0; color: var(--ink-2); }
+
+  .share { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tips { list-style: none; padding: 16px 18px; margin: 0; display: grid; gap: 10px; background: var(--cream); border-radius: var(--radius); font-size: 0.88rem; }
+  .tips li { display: flex; gap: 10px; align-items: center; }
+  .tips :global(svg) { color: var(--red-700); flex: none; }
+
+  .qr-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .qr-grid { grid-template-columns: repeat(2, 1fr); } }
+  .qr { display: grid; justify-items: center; gap: 8px; padding: 22px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--cream); text-align: center; }
+  .qr__code { width: 100%; max-width: 180px; aspect-ratio: 1; padding: 12px; background: #fff; border-radius: 12px; border: 3px solid var(--brand); }
+  .qr__code :global(svg) { width: 100%; height: 100%; }
+  .qr__label { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .qr__label :global(svg) { color: var(--brand); }
+  .qr span { color: var(--muted); font-size: 0.82rem; word-break: break-word; }
+
+  @media print {
+    :global(body > *:not(main)), :global(main > *:not(.qr-section)), .qr-section button { display: none !important; }
+    .qr-section { padding: 0; }
+    .qr-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>

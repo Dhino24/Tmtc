@@ -1,0 +1,214 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import { site, whatsappLink } from '../../data/site';
+import { products, formatPrice, primaryCategory, universeOf, related, type Product } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const url = `${site.url}/produit/${p.slug}/`;
+const cat = primaryCategory(p);
+const u = universeOf(p);
+const rel = related(p, 10);
+const hasPrice = p.price > 0;
+const orderMsg = hasPrice
+  ? `Bonjour TMTC, je souhaite commander : ${p.name} (${formatPrice(p.price)}).\n${url}`
+  : `Bonjour TMTC, quel est le prix de : ${p.name} ?\n${url}`;
+const shareMsg = `${p.name} chez TMTC : ${url}`;
+const intro = p.shortDescription || '';
+const desc = p.description && p.description !== p.shortDescription ? p.description : '';
+const metaDesc = (p.excerpt || `${p.name} disponible chez TMTC.`).slice(0, 155) + ` ${hasPrice ? formatPrice(p.price) + '. ' : ''}Livraison au Sénégal.`;
+
+const crumbs = [
+  { href: '/', label: 'Accueil' },
+  { href: '/boutique/', label: 'Boutique' },
+  ...(u ? [{ href: `/boutique/${u.slug}/`, label: u.name }] : []),
+  ...(cat ? [{ href: `/categorie/${cat.slug}/`, label: cat.name }] : []),
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    image: p.images.map((i) => i.src),
+    description: p.excerpt || p.name,
+    sku: p.sku || String(p.id),
+    brand: { '@type': 'Brand', name: 'TMTC' },
+    category: cat?.name,
+    ...(hasPrice && {
+      offers: {
+        '@type': 'Offer',
+        url,
+        priceCurrency: 'XOF',
+        price: p.price,
+        availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        seller: { '@id': `${site.url}/#store` },
+      },
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [...crumbs, { label: p.name, href: `/produit/${p.slug}/` }].map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.label,
+      item: new URL(c.href, site.url).href,
+    })),
+  },
+];
+---
+<Base title={`${p.name}${cat ? ` — ${cat.name}` : ''}`} description={metaDesc} image={p.images[0]?.medium} type="product" jsonLd={jsonLd}>
+  <div class="container pdp">
+    <nav class="breadcrumbs breadcrumbs--dark pdp__crumbs" aria-label="Fil d’Ariane">
+      {crumbs.map((c) => (<><a href={c.href}>{c.label}</a><Icon name="chevron-right" size={12} /></>))}
+      <span aria-current="page">{p.name}</span>
+    </nav>
+
+    <div class="pdp__grid">
+      <div class="gallery" data-gallery>
+        <div class="gallery__main">
+          {p.images[0] && <img src={p.images[0].medium} alt={p.images[0].alt || p.name} width="600" height="600" fetchpriority="high" data-gallery-main />}
+          {p.onSale && <span class="badge badge--sale gallery__badge">Promo</span>}
+        </div>
+        {p.images.length > 1 && (
+          <div class="gallery__thumbs" role="group" aria-label="Photos du produit">
+            {p.images.map((img, i) => (
+              <button type="button" class="gallery__thumb" aria-pressed={i === 0 ? 'true' : 'false'} data-src={img.medium} aria-label={`Photo ${i + 1}`}>
+                <img src={img.thumb} alt="" width="90" height="90" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="pdp__info">
+        {cat && <a class="badge badge--soft" href={`/categorie/${cat.slug}/`}>{cat.name}</a>}
+        <h1 class="pdp__title">{p.name}</h1>
+        <div class="pdp__price">
+          {p.onSale && <del>{formatPrice(p.regularPrice)}</del>}
+          <strong>{formatPrice(p.price)}</strong>
+          {p.inStock ? <span class="badge badge--stock"><Icon name="check" size={14} /> En stock</span> : <span class="badge badge--soft">Sur commande</span>}
+        </div>
+        {intro && <div class="prose pdp__intro" set:html={intro} />}
+
+        {hasPrice ? (
+          <div class="pdp__buy">
+            <div class="qty qty--lg" role="group" aria-label="Quantité">
+              <button type="button" data-step="-1" aria-label="Diminuer la quantité">−</button>
+              <input id="qty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Quantité" />
+              <button type="button" data-step="1" aria-label="Augmenter la quantité">+</button>
+            </div>
+            <button class="btn btn--primary pdp__add" type="button" data-add-to-cart data-qty-from="#qty" data-slug={p.slug} data-name={p.name} data-price={p.price} data-image={p.images[0]?.thumb}>
+              <Icon name="cart" /> Ajouter au panier
+            </button>
+          </div>
+        ) : null}
+        <a class:list={['btn', 'btn--whatsapp', 'btn--block']} href={whatsappLink(orderMsg)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> {hasPrice ? 'Commander directement sur WhatsApp' : 'Demander le prix sur WhatsApp'}
+        </a>
+
+        <ul class="pdp__perks" role="list">
+          <li><Icon name="truck" size={20} /><span><strong>Livraison à domicile</strong> partout au Sénégal ({formatPrice(site.delivery.fee)} à Dakar)</span></li>
+          <li><Icon name="wallet" size={20} /><span><strong>Paiement à la livraison</strong> : Wave, Orange Money ou espèces</span></li>
+          <li><Icon name="chat" size={20} /><span><strong>Un conseil ?</strong> Écrivez-nous au {site.whatsapp.display}, 8h – 20h</span></li>
+        </ul>
+
+        <div class="pdp__share">
+          <span>Partager</span>
+          <a class="share-btn" style="--brand:#25D366" href={`https://wa.me/?text=${encodeURIComponent(shareMsg)}`} target="_blank" rel="noopener" aria-label="Partager sur WhatsApp"><Icon name="whatsapp" size={18} /></a>
+          <a class="share-btn" style="--brand:#1877F2" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener" aria-label="Partager sur Facebook"><Icon name="facebook" size={18} /></a>
+          <button class="share-btn" style="--brand:#9b0f14" type="button" data-copy={url} data-native-share data-title={p.name} data-url={url} aria-label="Copier le lien"><Icon name="link" size={18} /></button>
+        </div>
+        <div class="pdp__follow">
+          <p>Vu sur nos réseaux ? Retrouvez nos vidéos et nouveautés :</p>
+          <SocialLinks variant="pills" only={['tiktok', 'instagram', 'facebook']} />
+        </div>
+      </div>
+    </div>
+
+    {desc && (
+      <section class="pdp__desc">
+        <h2>Description</h2>
+        <div class="prose" set:html={desc} />
+      </section>
+    )}
+  </div>
+
+  {rel.length > 0 && (
+    <section class="section section--white">
+      <div class="container">
+        <div class="section-head">
+          <div><p class="eyebrow">Vous aimerez aussi</p><h2>{cat ? `Autres produits · ${cat.name}` : 'Produits similaires'}</h2></div>
+          {cat && <a class="link-arrow" href={`/categorie/${cat.slug}/`}>Tout voir <Icon name="arrow-right" /></a>}
+        </div>
+        <div class="rail">{rel.map((r) => <ProductCard product={r} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const main = gallery?.querySelector<HTMLImageElement>('[data-gallery-main]');
+  gallery?.querySelectorAll<HTMLButtonElement>('.gallery__thumb').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (main && b.dataset.src) main.src = b.dataset.src;
+      gallery.querySelectorAll('.gallery__thumb').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }),
+  );
+  const qty = document.querySelector<HTMLInputElement>('#qty');
+  document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!qty) return;
+      qty.value = String(Math.min(99, Math.max(1, Number(qty.value || 1) + Number(b.dataset.step))));
+    }),
+  );
+</script>
+
+<style>
+  .pdp { padding-block: 24px 64px; }
+  .pdp__crumbs { margin-bottom: 20px; }
+  .pdp__grid > * { min-width: 0; }
+  .pdp__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: start; }
+  @media (max-width: 900px) { .pdp__grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .gallery { position: sticky; top: calc(var(--header-h) + 64px); display: grid; gap: 12px; }
+  .gallery__main { position: relative; aspect-ratio: 1; background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; }
+  .gallery__main img { width: 100%; height: 100%; object-fit: contain; padding: 4%; }
+  .gallery__badge { position: absolute; top: 16px; left: 16px; }
+  .gallery__thumbs { display: flex; gap: 10px; }
+  .gallery__thumb { width: 78px; height: 78px; padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); background: #fff; }
+  .gallery__thumb[aria-pressed='true'] { border-color: var(--red-700); }
+  .gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 900px) { .gallery { position: static; } }
+
+  .pdp__info { display: grid; gap: 18px; justify-items: start; }
+  .pdp__info > .btn { justify-self: stretch; }
+  .pdp__title { font-size: clamp(1.8rem, 3.2vw, 2.6rem); margin: 0; }
+  .pdp__price { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .pdp__price strong { font-size: 1.9rem; color: var(--red-700); font-family: var(--font-display); }
+  .pdp__price del { color: var(--muted); }
+  .pdp__intro { font-size: 0.95rem; }
+  .pdp__intro :global(p:last-child) { margin: 0; }
+  .pdp__buy { display: flex; gap: 12px; width: 100%; }
+  .pdp__add { flex: 1; }
+  .qty--lg { height: 48px; }
+  .qty--lg button { width: 44px; height: 46px; font-size: 1.2rem; }
+  .qty--lg input { width: 44px; border: 0; text-align: center; font-weight: 700; background: none; -moz-appearance: textfield; appearance: textfield; }
+  .qty--lg input::-webkit-outer-spin-button, .qty--lg input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .pdp__perks { list-style: none; margin: 4px 0 0; padding: 16px 18px; display: grid; gap: 12px; width: 100%; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.86rem; }
+  .pdp__perks li { display: flex; gap: 12px; align-items: flex-start; color: var(--ink-2); }
+  .pdp__perks :global(svg) { color: var(--red-700); flex: none; margin-top: 1px; }
+  .pdp__share { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 600; }
+  .share-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--white); color: var(--brand); transition: all 0.2s; font-size: 0.7rem; letter-spacing: 0; text-transform: none; }
+  .share-btn:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .pdp__follow { width: 100%; padding: 16px 18px; border-radius: var(--radius); background: linear-gradient(135deg, var(--red-50), var(--gold-100)); display: grid; gap: 10px; }
+  .pdp__follow p { margin: 0; font-size: 0.86rem; font-weight: 500; }
+  .pdp__desc { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .pdp__desc h2 { font-size: 1.8rem; }
+</style>

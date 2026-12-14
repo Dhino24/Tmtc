@@ -1,0 +1,183 @@
+---
+import Icon from './Icon.astro';
+import SocialLinks from './SocialLinks.astro';
+import { site, whatsappLink } from '../data/site';
+import { universes } from '../data/universes';
+
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/boutique/', label: 'Boutique' },
+  ...universes.slice(0, 5).map((u) => ({ href: `/boutique/${u.slug}/`, label: u.name })),
+  { href: '/reseaux-sociaux/', label: 'Nos réseaux', accent: true },
+  { href: '/a-propos/', label: 'À propos' },
+  { href: '/contact/', label: 'Contact' },
+];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<div class="topbar">
+  <div class="container topbar__inner">
+    <p class="topbar__msg">
+      <Icon name="truck" size={16} />
+      <span>Livraison partout au Sénégal · <strong>Paiement à la livraison</strong> (Wave, Orange Money, espèces)</span>
+    </p>
+    <div class="topbar__right">
+      <a class="topbar__phone" href={`tel:${site.phones[0].tel}`}><Icon name="phone" size={14} /> {site.phones[0].display}</a>
+      <span class="topbar__follow">Suivez-nous</span>
+      <SocialLinks tone="light" size={14} class="topbar__social" />
+    </div>
+  </div>
+</div>
+
+<header class="header" data-header>
+  <div class="container header__inner">
+    <button class="icon-btn header__burger" type="button" aria-label="Ouvrir le menu" aria-controls="mobile-menu" aria-expanded="false" data-menu-open>
+      <Icon name="menu" size={24} />
+    </button>
+
+    <a href="/" class="brand" aria-label="TMTC — accueil">
+      <img src="/images/logo-tmtc.webp" alt="" width="52" height="52" />
+      <span class="brand__text">
+        <span class="brand__name">TMTC</span>
+        <span class="brand__sub">Parfumerie · Bien-être</span>
+      </span>
+    </a>
+
+    <form class="search" action="/boutique/" method="get" role="search">
+      <label class="sr-only" for="search-q">Rechercher un produit</label>
+      <Icon name="search" size={18} class="search__icon" />
+      <input id="search-q" name="q" type="search" placeholder="Rechercher un parfum, un thiouraye, une huile…" autocomplete="off" />
+      <button class="btn btn--primary btn--sm" type="submit">Rechercher</button>
+    </form>
+
+    <div class="header__actions">
+      <a class="header__wa" href={whatsappLink('Bonjour TMTC, j’aimerais un conseil.')} target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={22} />
+        <span><small>Conseil & commande</small>WhatsApp</span>
+      </a>
+      <button class="icon-btn cart-btn" type="button" aria-label="Ouvrir le panier" data-cart-open>
+        <Icon name="cart" size={24} />
+        <span class="cart-btn__count" data-cart-count hidden>0</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="nav" aria-label="Navigation principale">
+    <div class="container">
+      <ul class="nav__list" role="list">
+        <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Accueil</a></li>
+        {nav.map((n) => (
+          <li>
+            <a href={n.href} class:list={[{ 'nav__accent': n.accent }]} aria-current={isActive(n.href) ? 'page' : undefined}>
+              {n.accent && <Icon name="sparkle" size={14} />}{n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" hidden data-menu>
+  <div class="mobile-menu__backdrop" data-menu-close></div>
+  <div class="mobile-menu__panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mobile-menu__head">
+      <a href="/" class="brand"><img src="/images/logo-tmtc.webp" alt="" width="44" height="44" /><span class="brand__name">TMTC</span></a>
+      <button class="icon-btn" type="button" aria-label="Fermer le menu" data-menu-close><Icon name="close" size={24} /></button>
+    </div>
+    <form class="search search--mobile" action="/boutique/" method="get" role="search">
+      <Icon name="search" size={18} class="search__icon" />
+      <input name="q" type="search" placeholder="Rechercher…" aria-label="Rechercher un produit" />
+    </form>
+    <ul class="mobile-menu__list" role="list">
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/boutique/">Toute la boutique</a></li>
+      {universes.map((u) => <li><a href={`/boutique/${u.slug}/`}>{u.name}</a></li>)}
+      <li><a href="/reseaux-sociaux/" class="nav__accent"><Icon name="sparkle" size={14} /> Nos réseaux sociaux</a></li>
+      <li><a href="/a-propos/">À propos</a></li>
+      <li><a href="/livraison-paiement/">Livraison & paiement</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+    <div class="mobile-menu__foot">
+      <p class="eyebrow">Suivez TMTC</p>
+      <SocialLinks variant="pills" />
+      <a class="btn btn--whatsapp btn--block" href={whatsappLink('Bonjour TMTC !')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Écrire sur WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .topbar { background: var(--red-900); color: rgba(255,255,255,0.86); font-size: 0.78rem; }
+  .topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; }
+  .topbar__msg { display: flex; align-items: center; gap: 8px; margin: 0; }
+  .topbar__msg :global(svg) { color: var(--gold-300); flex: none; }
+  .topbar__msg strong { color: #fff; font-weight: 600; }
+  .topbar__right { display: flex; align-items: center; gap: 14px; }
+  .topbar__phone { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-weight: 600; }
+  .topbar__follow { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.66rem; color: var(--gold-300); }
+  .topbar :global(.social-links--icons a) { width: 28px; height: 28px; }
+  @media (max-width: 900px) {
+    .topbar__phone, .topbar__follow { display: none; }
+    .topbar__msg span { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  }
+  @media (max-width: 560px) { .topbar__right { display: none; } .topbar__inner { justify-content: center; } }
+
+  .header { position: sticky; top: 0; z-index: 40; background: rgba(251,247,241,0.94); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  .header__inner { display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+  .brand img { border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+  .brand__text { display: grid; line-height: 1.1; }
+  .brand__name { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; letter-spacing: 0.04em; color: var(--red-700); }
+  .brand__sub { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+
+  .search { position: relative; flex: 1; display: flex; align-items: center; max-width: 560px; margin-inline: auto; }
+  .search input { width: 100%; min-height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); padding: 0 130px 0 44px; }
+  .search input:focus { outline: none; border-color: var(--red-700); box-shadow: 0 0 0 3px rgba(155, 15, 20, 0.1); }
+  .search :global(.search__icon) { position: absolute; left: 16px; color: var(--muted); pointer-events: none; }
+  .search .btn { position: absolute; right: 5px; min-height: 38px; }
+  .search--mobile input { padding-right: 16px; }
+
+  .header__actions { display: flex; align-items: center; gap: 10px; flex: none; }
+  .header__wa { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; border-radius: 999px; transition: background 0.2s; }
+  .header__wa:hover { background: #e9f8ef; }
+  .header__wa :global(svg) { color: #1faa55; }
+  .header__wa span { display: grid; line-height: 1.15; font-weight: 700; font-size: 0.9rem; }
+  .header__wa small { font-weight: 500; font-size: 0.68rem; color: var(--muted); }
+
+  .icon-btn { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; background: transparent; color: var(--ink); position: relative; transition: background 0.2s; }
+  .icon-btn:hover { background: var(--sand); }
+  .cart-btn { background: var(--red-700); color: #fff; }
+  .cart-btn:hover { background: var(--red-800); }
+  .cart-btn__count { position: absolute; top: -2px; right: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--gold); color: var(--red-900); font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--cream); }
+  .cart-btn__count[hidden] { display: none; }
+  .header__burger { display: none; }
+
+  .nav { border-top: 1px solid var(--line); }
+  .nav__list { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .nav__list::-webkit-scrollbar { display: none; }
+  .nav__list a { display: inline-flex; align-items: center; gap: 6px; padding: 13px 14px; font-size: 0.86rem; font-weight: 500; white-space: nowrap; position: relative; color: var(--ink-2); }
+  .nav__list a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; background: var(--red-700); transform: scaleX(0); transition: transform 0.2s; }
+  .nav__list a:hover, .nav__list a[aria-current='page'] { color: var(--red-700); }
+  .nav__list a:hover::after, .nav__list a[aria-current='page']::after { transform: scaleX(1); }
+  .nav__accent { color: var(--red-700) !important; font-weight: 600 !important; }
+  .nav__accent :global(svg) { color: var(--gold); }
+
+  @media (max-width: 1080px) { .header__wa span { display: none; } .header__wa { padding: 8px; } }
+  @media (max-width: 860px) {
+    .header__inner { gap: 8px; min-height: 64px; }
+    .header__burger { display: inline-grid; }
+    .header .search, .nav { display: none; }
+    .brand { margin-right: auto; }
+    .brand img { width: 40px; height: 40px; }
+    .brand__sub { display: none; }
+  }
+
+  .mobile-menu { position: fixed; inset: 0; z-index: 60; }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu__backdrop { position: absolute; inset: 0; background: rgba(29, 20, 22, 0.5); }
+  .mobile-menu__panel { position: absolute; inset: 0 auto 0 0; width: min(88vw, 380px); background: var(--cream); overflow-y: auto; padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 18px; animation: slide-in 0.25s ease; }
+  @keyframes slide-in { from { transform: translateX(-100%); } }
+  .mobile-menu__head { display: flex; align-items: center; justify-content: space-between; }
+  .mobile-menu__list { list-style: none; padding: 0; margin: 0; }
+  .mobile-menu__list a { display: flex; align-items: center; gap: 8px; padding: 13px 4px; border-bottom: 1px solid var(--line); font-weight: 500; }
+  .mobile-menu__foot { display: grid; gap: 14px; margin-top: auto; }
+</style>

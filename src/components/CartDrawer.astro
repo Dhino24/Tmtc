@@ -1,0 +1,42 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="drawer" hidden data-cart-drawer>
+  <div class="drawer__backdrop" data-cart-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <header class="drawer__head">
+      <h2 id="cart-title">Votre panier</h2>
+      <button class="drawer__close" type="button" aria-label="Fermer le panier" data-cart-close><Icon name="close" size={22} /></button>
+    </header>
+    <div class="drawer__body" data-cart-items></div>
+    <footer class="drawer__foot" data-cart-foot>
+      <div class="drawer__total"><span>Sous-total</span><strong data-cart-subtotal>0 FCFA</strong></div>
+      <p class="drawer__note">Livraison calculée à la commande · paiement à la livraison (Wave, Orange Money, espèces).</p>
+      <a class="btn btn--primary btn--block" href="/panier/">Finaliser ma commande <Icon name="arrow-right" /></a>
+      <button class="btn btn--ghost btn--block" type="button" data-cart-close>Continuer mes achats</button>
+    </footer>
+  </aside>
+</div>
+<div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+
+<style>
+  .drawer { position: fixed; inset: 0; z-index: 70; }
+  .drawer[hidden] { display: none; }
+  .drawer__backdrop { position: absolute; inset: 0; background: rgba(29, 20, 22, 0.5); }
+  .drawer__panel { position: absolute; inset: 0 0 0 auto; width: min(100vw, 420px); background: var(--cream); display: flex; flex-direction: column; animation: drawer-in 0.25s ease; box-shadow: var(--shadow-lg); }
+  @keyframes drawer-in { from { transform: translateX(100%); } }
+  .drawer__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .drawer__head h2 { margin: 0; font-size: 1.4rem; }
+  .drawer__close { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+  .drawer__close:hover { background: var(--sand); }
+  .drawer__body { flex: 1; overflow-y: auto; padding: 8px 20px; }
+  .drawer__foot { padding: 18px 20px 22px; border-top: 1px solid var(--line); display: grid; gap: 10px; background: var(--white); }
+  .drawer__foot[hidden] { display: none; }
+  .drawer__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; }
+  .drawer__total strong { font-size: 1.3rem; color: var(--red-700); }
+  .drawer__note { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 0.88rem; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); }
+  .toast[hidden] { display: none; }
+  .toast :global(a) { color: var(--gold-300); font-weight: 700; text-decoration: underline; }
+</style>

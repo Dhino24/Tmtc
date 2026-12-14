@@ -1,0 +1,75 @@
+// Menu mobile, apparition au défilement, partage et chargement différé des intégrations sociales.
+const menu = document.querySelector<HTMLElement>('[data-menu]');
+const opener = document.querySelector<HTMLElement>('[data-menu-open]');
+function setMenu(open: boolean) {
+  if (!menu) return;
+  menu.hidden = !open;
+  opener?.setAttribute('aria-expanded', String(open));
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest('[data-menu-open]')) setMenu(true);
+  if (t.closest('[data-menu-close]')) setMenu(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false);
+});
+
+// Apparition douce des sections
+const io = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-visible');
+          io?.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' })
+  : null;
+document.querySelectorAll('.reveal').forEach((el) => (io ? io.observe(el) : el.classList.add('is-visible')));
+
+// Copier un lien
+document.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+  if (!btn) return;
+  const text = btn.dataset.copy || location.href;
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.innerHTML;
+    btn.textContent = 'Lien copié ✓';
+    setTimeout(() => (btn.innerHTML = old), 1600);
+  } catch {
+    prompt('Copiez ce lien :', text);
+  }
+});
+
+// Partage natif (mobile) si disponible
+document.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-native-share]');
+  if (!btn) return;
+  if (navigator.share) {
+    e.preventDefault();
+    try {
+      await navigator.share({ title: btn.dataset.title || document.title, url: btn.dataset.url || location.href });
+    } catch { /* annulé */ }
+  }
+});
+
+// Intégrations (TikTok, Facebook, carte) chargées uniquement à la demande : pas de traceurs tiers avant le clic.
+document.addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-embed]');
+  if (!btn) return;
+  const host = btn.closest<HTMLElement>('[data-embed-host]');
+  const tpl = host?.querySelector<HTMLTemplateElement>('template');
+  if (!host || !tpl) return;
+  host.innerHTML = '';
+  host.appendChild(tpl.content.cloneNode(true));
+  const src = btn.dataset.embed;
+  if (src && src.startsWith('https://')) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    document.body.appendChild(s);
+  }
+});

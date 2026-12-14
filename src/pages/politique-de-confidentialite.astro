@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+<Base title="Politique de confidentialité" description="Comment TMTC collecte, utilise et protège vos informations personnelles.">
+  <PageHero title="Politique de confidentialité" eyebrow="Informations légales" crumbs={[{ href: '/', label: 'Accueil' }, { label: 'Confidentialité' }]} />
+  <section class="section">
+    <div class="container prose">
+      <p>La présente politique décrit la manière dont TMTC ({site.legalName}) collecte, utilise et protège les informations personnelles des utilisateurs de son site. En utilisant notre site, vous acceptez les pratiques décrites ci-dessous.</p>
+
+      <h2>1. Informations collectées</h2>
+      <p>Lorsque vous passez commande ou nous contactez, vous nous transmettez :</p>
+      <ul>
+        <li>nom et prénom ;</li>
+        <li>numéro de téléphone ;</li>
+        <li>adresse e-mail (facultative) ;</li>
+        <li>région, ville et adresse de livraison ;</li>
+        <li>les informations nécessaires au traitement de vos commandes.</li>
+      </ul>
+
+      <h2>2. Comment fonctionnent le panier et la commande</h2>
+      <p>Votre panier est enregistré <strong>uniquement dans votre navigateur</strong> (stockage local) : il n’est envoyé à aucun serveur. Lorsque vous validez votre commande, un message récapitulatif est préparé et ouvert dans WhatsApp ; c’est vous qui choisissez de l’envoyer à TMTC. Le formulaire de contact fonctionne de la même façon, par WhatsApp ou par e-mail.</p>
+
+      <h2>3. Utilisation des informations</h2>
+      <ul>
+        <li>traiter, confirmer et livrer vos commandes ;</li>
+        <li>répondre à vos demandes ;</li>
+        <li>améliorer nos services et votre expérience ;</li>
+        <li>vous informer de nos offres et nouveautés, uniquement si vous l’avez demandé.</li>
+      </ul>
+
+      <h2>4. Réseaux sociaux et contenus intégrés</h2>
+      <p>Les vidéos TikTok, la page Facebook et la carte Google Maps ne sont chargées <strong>qu’après votre clic</strong>. Une fois affichés, ces services peuvent déposer leurs propres cookies, régis par leurs politiques respectives. Les liens vers nos comptes (TikTok, Instagram, Facebook, WhatsApp) ouvrent ces plateformes dans un nouvel onglet.</p>
+
+      <h2>5. Partage des informations</h2>
+      <p>Nous ne vendons ni ne louons vos données personnelles. Certaines informations peuvent être partagées uniquement avec nos partenaires de livraison, nos prestataires de paiement et nos outils techniques (hébergement, maintenance).</p>
+
+      <h2>6. Protection et conservation</h2>
+      <p>TMTC met en place des mesures de sécurité appropriées pour éviter tout accès non autorisé, divulgation ou modification de vos données.</p>
+
+      <h2>7. Vos droits</h2>
+      <p>Vous pouvez à tout moment demander l’accès à vos données, leur modification ou leur suppression, et vous désinscrire de nos communications. Pour vider votre panier, il suffit de supprimer les articles ou d’effacer les données du site dans votre navigateur.</p>
+
+      <h2>8. Contact</h2>
+      <p>Pour toute question : <a href={`mailto:${site.email}`}>{site.email}</a> · <a href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a> · {site.address.street}, {site.address.city}.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,155 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { site, whatsappLink } from '../data/site';
+
+const faq = [
+  { q: 'Comment passer une commande en gros ?', a: 'Contactez-nous par téléphone, WhatsApp ou e-mail avec le détail de votre commande. Un conseiller dédié vous envoie un devis personnalisé sous 24 h.' },
+  { q: 'Livrez-vous en dehors de Dakar ?', a: 'Oui, nous livrons dans tout le Sénégal. Les délais et frais de livraison varient selon la destination : ils vous sont confirmés lors de la commande.' },
+  { q: 'Quels sont vos délais de réponse ?', a: 'Nous répondons à toutes les demandes sous 24 heures ouvrables au maximum — souvent bien plus vite sur WhatsApp.' },
+  { q: 'Proposez-vous des partenariats ?', a: 'Absolument. TMTC est ouvert aux collaborations stratégiques : envoyez-nous votre proposition via le formulaire ci-dessous.' },
+];
+const subjects = ['Demande d’information', 'Commande / devis', 'Commande en gros', 'Partenariat', 'Réclamation', 'Autre'];
+---
+<Base title="Contact — TMTC Dakar" description={`Contactez TMTC : ${site.address.street}, ${site.address.city}. ${site.phones[0].display}, WhatsApp ${site.whatsapp.display}, ${site.email}. Ouvert ${site.hours}.`}>
+  <PageHero
+    title="Restons en contact"
+    eyebrow="Contact"
+    text="Une question sur nos parfums, nos soins ou votre commande ? Particulier, grossiste ou partenaire : l’équipe TMTC est à votre écoute."
+    crumbs={[{ href: '/', label: 'Accueil' }, { label: 'Contact' }]}
+  />
+
+  <section class="section">
+    <div class="container contact">
+      <div class="contact__info">
+        <ul class="ccards" role="list">
+          <li class="ccard ccard--wa">
+            <Icon name="whatsapp" size={26} />
+            <h2>WhatsApp</h2>
+            <p>Le plus rapide pour un conseil ou une commande.</p>
+            <a class="btn btn--whatsapp btn--sm" href={whatsappLink('Bonjour TMTC !')} target="_blank" rel="noopener">{site.whatsapp.display}</a>
+          </li>
+          <li class="ccard">
+            <Icon name="phone" size={26} />
+            <h2>Téléphone</h2>
+            <p>{site.phones.map((p) => <a href={`tel:${p.tel}`}>{p.display}<small> · {p.label}</small></a>)}</p>
+          </li>
+          <li class="ccard">
+            <Icon name="pin" size={26} />
+            <h2>Showroom</h2>
+            <p>{site.address.street}<br />{site.address.city}, {site.address.country}<br /><small>{site.address.note}</small></p>
+            <a class="link-arrow" href={site.address.mapsUrl} target="_blank" rel="noopener">Itinéraire <Icon name="arrow-right" /></a>
+          </li>
+          <li class="ccard">
+            <Icon name="clock" size={26} />
+            <h2>Horaires</h2>
+            <p>{site.hours}</p>
+            <h2 class="ccard__sub">E-mail</h2>
+            <p><a href={`mailto:${site.email}`}>{site.email}</a><small>Réponse sous 24 h</small></p>
+          </li>
+        </ul>
+        <div class="contact__social">
+          <p class="eyebrow">Suivez-nous</p>
+          <SocialLinks variant="pills" />
+        </div>
+      </div>
+
+      <form class="card contact__form" data-contact-form novalidate>
+        <h2>Envoyez-nous un message</h2>
+        <p class="muted">Votre message s’ouvre dans WhatsApp ou dans votre messagerie e-mail, prêt à être envoyé.</p>
+        <div class="form-grid">
+          <div class="field"><label for="c-name">Nom complet *</label><input class="input" id="c-name" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="c-phone">Téléphone</label><input class="input" id="c-phone" name="phone" type="tel" autocomplete="tel" /></div>
+          <div class="field full"><label for="c-subject">Sujet</label>
+            <select class="select" id="c-subject" name="subject">{subjects.map((s) => <option>{s}</option>)}</select>
+          </div>
+          <div class="field full"><label for="c-msg">Message *</label><textarea class="textarea" id="c-msg" name="message" required></textarea></div>
+        </div>
+        <p class="form-error" role="alert" data-contact-error hidden></p>
+        <div class="cluster contact__actions">
+          <button class="btn btn--whatsapp" type="submit" value="whatsapp"><Icon name="whatsapp" /> Envoyer par WhatsApp</button>
+          <button class="btn btn--ghost" type="submit" value="email"><Icon name="mail" /> Envoyer par e-mail</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container grid-2 contact__bottom">
+      <div class="map" data-embed-host>
+        <template><iframe src={site.address.mapsEmbed} title="Plan d’accès au showroom TMTC" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></template>
+        <div class="map__placeholder">
+          <Icon name="pin" size={40} />
+          <p><strong>{site.address.street}</strong><br />{site.address.city}</p>
+          <button class="btn btn--primary btn--sm" type="button" data-embed="">Afficher la carte</button>
+          <a class="link-arrow" href={site.address.mapsUrl} target="_blank" rel="noopener">Ouvrir dans Google Maps <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions fréquentes</h2>
+        <div class="faq">
+          {faq.map((f) => (
+            <details>
+              <summary>{f.q}<Icon name="chevron-down" size={18} /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <a class="link-arrow" href="/livraison-paiement/">Livraison & paiement <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const err = document.querySelector<HTMLElement>('[data-contact-error]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const via = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.value || 'whatsapp';
+    const fd = new FormData(form);
+    const v = (k: string) => String(fd.get(k) || '').trim();
+    if (!v('name') || !v('message')) {
+      err!.textContent = 'Merci d’indiquer votre nom et votre message.';
+      err!.hidden = false;
+      return;
+    }
+    err!.hidden = true;
+    const body = `${v('message')}\n\n— ${v('name')}${v('phone') ? ` (${v('phone')})` : ''}`;
+    const url = via === 'email'
+      ? `mailto:contact@tmtc.sn?subject=${encodeURIComponent(`[Site TMTC] ${v('subject')}`)}&body=${encodeURIComponent(body)}`
+      : `https://wa.me/221774258787?text=${encodeURIComponent(`*${v('subject')}*\n${body}`)}`;
+    window.open(url, via === 'email' ? '_self' : '_blank', 'noopener');
+  });
+</script>
+
+<style>
+  .contact { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
+  @media (max-width: 960px) { .contact { grid-template-columns: 1fr; } }
+  .ccards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 560px) { .ccards { grid-template-columns: 1fr; } }
+  .ccard { padding: 22px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); display: grid; gap: 6px; align-content: start; justify-items: start; }
+  .ccard > :global(svg) { color: var(--red-700); margin-bottom: 6px; }
+  .ccard h2 { font-size: 1.15rem; margin: 0; }
+  .ccard__sub { margin-top: 10px !important; }
+  .ccard p { margin: 0; color: var(--ink-2); font-size: 0.9rem; display: grid; gap: 2px; }
+  .ccard small { color: var(--muted); }
+  .ccard a:not(.btn):not(.link-arrow):hover { color: var(--red-700); }
+  .ccard--wa { background: #eefaf2; border-color: #c9ecd6; }
+  .ccard--wa > :global(svg) { color: #1faa55; }
+  .contact__social { margin-top: 24px; display: grid; gap: 10px; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow-sm); }
+  .contact__form h2 { font-size: 1.6rem; margin-bottom: 4px; }
+  .contact__actions { margin-top: 20px; }
+  .form-error { background: var(--red-50); color: var(--red-700); padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; margin: 16px 0 0; }
+  .form-error[hidden] { display: none; }
+  .contact__bottom { align-items: start; }
+  .map { min-height: 380px; border-radius: var(--radius-lg); overflow: hidden; background: var(--cream); border: 1px solid var(--line); display: grid; }
+  .map :global(iframe) { width: 100%; height: 100%; min-height: 380px; border: 0; }
+  .map__placeholder { display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 24px; }
+  .map__placeholder > :global(svg) { color: var(--red-700); }
+  .map__placeholder p { margin: 0; }
+</style>

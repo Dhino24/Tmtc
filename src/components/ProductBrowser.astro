@@ -1,0 +1,111 @@
+---
+import Icon from './Icon.astro';
+import ProductCard from './ProductCard.astro';
+import type { Product } from '../lib/catalog';
+
+interface Chip {
+  slug: string;
+  name: string;
+  count: number;
+  href?: string;
+}
+interface Props {
+  /** Catégories qui définissent le périmètre (vide = tout le catalogue). */
+  scope: string[];
+  initial: Product[];
+  total: number;
+  chips?: Chip[];
+  chipsLabel?: string;
+  /** « filter » : boutons qui filtrent sur place ; « link » : liens vers d'autres pages. */
+  chipMode?: 'filter' | 'link';
+  activeChip?: string;
+}
+const { scope, initial, total, chips = [], chipsLabel = 'Catégories', chipMode = 'filter', activeChip } = Astro.props;
+const PAGE = 24;
+---
+<div class="browser" data-browser data-scope={JSON.stringify(scope)} data-page-size={PAGE}>
+  <div class="browser__toolbar">
+    <div class="browser__search">
+      <Icon name="search" size={18} />
+      <label class="sr-only" for="browser-q">Rechercher dans la sélection</label>
+      <input id="browser-q" type="search" placeholder="Rechercher un produit…" data-q autocomplete="off" />
+    </div>
+    <div class="browser__selects">
+      <label class="sr-only" for="browser-price">Prix</label>
+      <select id="browser-price" class="select" data-price>
+        <option value="">Tous les prix</option>
+        <option value="0-2000">Moins de 2.000 FCFA</option>
+        <option value="2000-5000">2.000 – 5.000 FCFA</option>
+        <option value="5000-15000">5.000 – 15.000 FCFA</option>
+        <option value="15000-">Plus de 15.000 FCFA</option>
+      </select>
+      <label class="sr-only" for="browser-sort">Trier par</label>
+      <select id="browser-sort" class="select" data-sort>
+        <option value="recent">Nouveautés</option>
+        <option value="prix-asc">Prix croissant</option>
+        <option value="prix-desc">Prix décroissant</option>
+        <option value="nom">Nom (A → Z)</option>
+      </select>
+    </div>
+  </div>
+
+  {chips.length > 0 && (
+    <div class="browser__chips" role="group" aria-label={chipsLabel}>
+      {chipMode === 'filter' ? (
+        <>
+          <button type="button" class="chip" aria-pressed="true" data-chip="">Tout <small>{total}</small></button>
+          {chips.map((c) => <button type="button" class="chip" aria-pressed="false" data-chip={c.slug}>{c.name} <small>{c.count}</small></button>)}
+        </>
+      ) : (
+        chips.map((c) => <a class:list={['chip', { 'is-active': c.slug === activeChip }]} href={c.href} aria-current={c.slug === activeChip ? 'page' : undefined}>{c.name} <small>{c.count}</small></a>)
+      )}
+    </div>
+  )}
+
+  <p class="browser__count" aria-live="polite" data-count><strong>{total}</strong> produit{total > 1 ? 's' : ''}</p>
+
+  <div class="product-grid" data-grid>
+    {initial.slice(0, PAGE).map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+  </div>
+
+  <div class="browser__empty" data-empty hidden>
+    <p><strong>Aucun produit ne correspond à votre recherche.</strong></p>
+    <p>Essayez un autre mot-clé, ou demandez-nous directement : nous avons sûrement ce qu’il vous faut.</p>
+    <a class="btn btn--whatsapp" href="https://wa.me/221774258787" target="_blank" rel="noopener" data-empty-wa><Icon name="whatsapp" /> Demander sur WhatsApp</a>
+  </div>
+
+  <div class="browser__more">
+    <p class="muted" data-progress>{Math.min(PAGE, total)} sur {total} produits</p>
+    <button type="button" class="btn btn--ghost" data-more hidden={total <= PAGE}>Afficher plus de produits</button>
+  </div>
+</div>
+
+<script>
+  import { initBrowser } from '../scripts/browser';
+  document.querySelectorAll<HTMLElement>('[data-browser]').forEach(initBrowser);
+</script>
+
+<style>
+  .browser__toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .browser__search { position: relative; flex: 1 1 280px; display: flex; align-items: center; }
+  .browser__search :global(svg) { position: absolute; left: 16px; color: var(--muted); }
+  .browser__search input { width: 100%; min-height: 48px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); padding: 0 16px 0 44px; }
+  .browser__search input:focus { outline: none; border-color: var(--red-700); box-shadow: 0 0 0 3px rgba(155,15,20,0.1); }
+  .browser__selects { display: flex; gap: 10px; flex-wrap: wrap; }
+  .browser__selects .select { width: auto; min-width: 190px; border-radius: 999px; padding-inline: 18px; }
+  .browser__chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .browser__count { margin: 0 0 16px; color: var(--muted); font-size: 0.88rem; }
+  .browser__count strong { color: var(--ink); }
+  .browser__empty { text-align: center; padding: 48px 16px; display: grid; justify-items: center; gap: 4px; color: var(--muted); }
+  .browser__empty[hidden] { display: none; }
+  .browser__empty strong { color: var(--ink); }
+  .browser__more { display: grid; justify-items: center; gap: 12px; margin-top: 32px; }
+  .browser__more p { margin: 0; font-size: 0.85rem; }
+  .browser__more [hidden] { display: none; }
+  @media (max-width: 640px) {
+    .browser__selects { width: 100%; }
+    .browser__selects .select { flex: 1; min-width: 0; }
+    .browser__chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+    .browser__chips .chip { white-space: nowrap; }
+  }
+</style>

@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import { site, whatsappLink } from '../data/site';
+import { formatPrice } from '../lib/catalog';
+
+const steps = [
+  { icon: 'cart', title: 'Choisissez vos produits', text: 'Ajoutez vos parfums, thiouraye ou soins au panier, ou écrivez-nous directement sur WhatsApp.' },
+  { icon: 'whatsapp', title: 'Envoyez votre commande', text: 'Vos coordonnées et votre panier partent sur WhatsApp en un clic. Un conseiller TMTC confirme la disponibilité et la livraison.' },
+  { icon: 'truck', title: 'Recevez chez vous', text: 'Livraison à domicile, rapide et sécurisée, partout au Sénégal.' },
+  { icon: 'wallet', title: 'Payez à la livraison', text: 'Réglez à la réception par Wave, Orange Money ou en espèces.' },
+];
+const faq = [
+  { q: 'Combien coûte la livraison ?', a: `À Dakar, la livraison est facturée ${formatPrice(site.delivery.fee)} (tarif de la boutique). Pour les autres régions, les frais et délais vous sont confirmés par un conseiller au moment de la commande.` },
+  { q: 'Livrez-vous dans tout le Sénégal ?', a: 'Oui : Dakar, Thiès, Touba, Saint-Louis, Kaolack, Ziguinchor… nous livrons dans les 14 régions du Sénégal.' },
+  { q: 'Quels moyens de paiement acceptez-vous ?', a: 'Le paiement se fait à la livraison : Wave, Orange Money ou espèces. Aucun paiement en ligne n’est demandé sur le site.' },
+  { q: 'Puis-je commander en gros ?', a: 'Oui. Contactez-nous sur WhatsApp ou par téléphone : un conseiller dédié vous envoie un devis personnalisé sous 24 h.' },
+  { q: 'Puis-je venir chercher ma commande ?', a: `Bien sûr : notre showroom vous accueille ${site.hours.toLowerCase()} — ${site.address.street}, ${site.address.city}.` },
+  { q: 'Comment suivre ma commande ?', a: `Écrivez-nous sur WhatsApp (${site.whatsapp.display}) avec votre nom et votre numéro : nous vous donnons l’état de votre livraison.` },
+];
+---
+<Base title="Livraison & paiement" description="Livraison à domicile partout au Sénégal et paiement à la livraison par Wave, Orange Money ou espèces. Tout savoir sur la commande chez TMTC.">
+  <PageHero
+    title="Livraison & paiement"
+    eyebrow="Commander chez TMTC"
+    text={`${site.delivery.note} ${site.payment.summary}`}
+    crumbs={[{ href: '/', label: 'Accueil' }, { label: 'Livraison & paiement' }]}
+  />
+  <section class="section">
+    <div class="container">
+      <ol class="steps" role="list">
+        {steps.map((s, i) => (
+          <li class="reveal">
+            <span class="steps__num">{i + 1}</span>
+            <Icon name={s.icon} size={28} />
+            <h2>{s.title}</h2>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="pay reveal">
+        <div>
+          <p class="eyebrow">Moyens de paiement</p>
+          <h2>Payez à la réception</h2>
+          <p class="muted">Simple et sans risque : vous ne payez qu’une fois votre commande entre vos mains.</p>
+        </div>
+        <ul class="pay__list" role="list">
+          <li style="--c:#1dc3e3"><strong>Wave</strong><span>Mobile money</span></li>
+          <li style="--c:#ff7900"><strong>Orange Money</strong><span>Mobile money</span></li>
+          <li style="--c:#1f8a4c"><strong>Espèces</strong><span>À la livraison</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="section section--white">
+    <div class="container grid-2" style="align-items:start">
+      <div>
+        <p class="eyebrow">FAQ</p>
+        <h2>Vos questions</h2>
+        <p class="muted">Une autre question ? Nous répondons 7j/7 de 8h à 20h.</p>
+        <div class="cluster">
+          <a class="btn btn--whatsapp" href={whatsappLink('Bonjour TMTC, j’ai une question sur la livraison.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Poser ma question</a>
+          <a class="btn btn--ghost" href={`tel:${site.phones[0].tel}`}><Icon name="phone" /> {site.phones[0].display}</a>
+        </div>
+      </div>
+      <div class="faq">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}<Icon name="chevron-down" size={18} /></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .steps { list-style: none; padding: 0; margin: 0 0 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: s; }
+  .steps li { position: relative; padding: 28px 22px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); }
+  .steps li > :global(svg) { color: var(--red-700); margin-bottom: 14px; }
+  .steps h2 { font-size: 1.15rem; }
+  .steps p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+  .steps__num { position: absolute; top: 16px; right: 18px; width: 32px; height: 32px; border-radius: 50%; background: var(--gold-100); color: var(--red-800); display: grid; place-items: center; font-weight: 700; }
+  @media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+  .pay { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: center; padding: clamp(24px, 4vw, 40px); border-radius: var(--radius-lg); background: var(--red-900); color: #fff; }
+  .pay .eyebrow { color: var(--gold-300); }
+  .pay .muted { color: rgba(255,255,255,0.7); margin: 0; }
+  .pay__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pay__list li { padding: 18px; border-radius: var(--radius); background: #fff; color: var(--ink); display: grid; gap: 2px; border-top: 4px solid var(--c); }
+  .pay__list span { font-size: 0.78rem; color: var(--muted); }
+  @media (max-width: 860px) { .pay { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .pay__list { grid-template-columns: 1fr; } }
+</style>

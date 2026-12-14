@@ -1,0 +1,10 @@
+---
+import { brands, strokes } from '../lib/icons';
+const symbols = [
+  ...Object.entries(brands).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><path fill="currentColor" d="${d}"/></symbol>`),
+  ...Object.entries(strokes).map(
+    ([k, body]) => `<symbol id="i-${k}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</g></symbol>`,
+  ),
+].join('');
+---
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" set:html={symbols} />

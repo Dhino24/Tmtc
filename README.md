@@ -1,0 +1,69 @@
+# TMTC — nouveau site e-commerce
+
+Refonte de [tmtc.sn](https://tmtc.sn), parfumerie sénégalaise : parfums, thiouraye, encens, huiles, soins du corps et articles religieux. L'objectif est double : une boutique rapide sur mobile, et des réseaux sociaux de TMTC (TikTok, Instagram, Facebook, WhatsApp) mis en avant sur tout le site.
+
+L'audit de l'ancien site et les points à faire confirmer sont dans [`docs/AUDIT.md`](docs/AUDIT.md).
+
+## Architecture
+
+- **[Astro](https://astro.build), site statique.** Il génère 1 043 pages : 988 fiches produits, les univers et catégories, et les pages institutionnelles. Pas de framework client : seulement quelques scripts TypeScript.
+- **WooCommerce reste la source du catalogue.** `npm run sync` lit l'API publique WooCommerce Store et écrit `src/data/catalog.json`. Les images sont servies par tmtc.sn.
+- **Panier dans le navigateur** (localStorage). La commande part **par WhatsApp** au +221 77 425 87 87, sous forme d'un message prérempli : articles, total, livraison, coordonnées, moyen de paiement. Le paiement se fait à la livraison (Wave, Orange Money ou espèces), comme sur le site actuel.
+- **SEO :**
+  - URL canoniques, balises Open Graph et Twitter ;
+  - données structurées JSON-LD : `Store` (avec `sameAs` vers les réseaux), `Product` et `BreadcrumbList` ;
+  - `sitemap.xml` et `robots.txt` ;
+  - redirections des anciennes adresses WooCommerce.
+
+### Où apparaissent les réseaux sociaux
+
+| Emplacement | Contenu |
+| --- | --- |
+| Bandeau du haut | icônes « Suivez-nous » |
+| Menu | lien « Nos réseaux », mis en avant |
+| Accueil | icônes dans la bannière et grande section « Communauté TMTC » |
+| Fiches produits | boutons de partage (WhatsApp, Facebook, copie du lien) et bloc « Retrouvez-nous » |
+| Toutes les pages | bandeau sombre en pied de page et bouton WhatsApp flottant |
+| `/reseaux-sociaux/` | vidéos TikTok et page Facebook intégrées (chargées seulement au clic, par respect des cookies), carte Instagram, partage, QR codes imprimables pour le showroom |
+
+## Commandes
+
+```bash
+npm install
+npm run dev       # serveur local : http://localhost:4321
+npm run build     # build dans dist/ + génération de dist/_redirects
+npm run preview   # prévisualiser le build
+npm run sync      # re-télécharger le catalogue depuis tmtc.sn
+```
+
+`npm run sync` accepte la variable `WC_URL` pour pointer vers une autre installation WooCommerce. Derrière un proxy HTTP, lancez-le avec `NODE_USE_ENV_PROXY=1 npm run sync` (Node 22 ou plus).
+
+## Modifier le contenu
+
+- **Coordonnées, horaires, frais de livraison, marques, chiffres clés :** `src/data/site.ts`.
+- **Réseaux sociaux :** le tableau `socials` dans `src/data/site.ts`. Pour ajouter un réseau (YouTube par exemple) :
+  1. ajoutez une entrée `{ key: 'youtube', label: 'YouTube', handle: '@…', url: 'https://…', cta: "S'abonner", pitch: '…', color: '#FF0000' }` ;
+  2. vérifiez que l'icône existe dans `src/lib/icons.ts` (`youtube`, `linkedin` et `snapchat` y sont déjà, et figurent dans le type `SocialKey`).
+
+  Le nouveau réseau apparaît alors partout : en-tête, pied de page, page Réseaux sociaux et données structurées.
+- **Univers de la boutique** (regroupement des catégories) : `src/data/universes.ts`.
+- **Produits, prix, photos :** dans WooCommerce, puis `npm run sync` et un nouveau build.
+
+## Mise en ligne (Netlify)
+
+`netlify.toml` est prêt : commande `npm run build`, dossier publié `dist`, Node 22, en-têtes de cache. Pour mettre à jour le catalogue chaque jour, deux options :
+
+- un « build hook » Netlify déclenché par WooCommerce ;
+- une tâche planifiée qui lance `npm run sync && npm run build`.
+
+## Pistes pour une phase 2
+
+- Commande enregistrée directement dans WooCommerce, via l'API Store `cart` et `checkout`. Il faudra autoriser le domaine du nouveau site dans WordPress (en-têtes CORS) et gérer le nonce de l'API Store.
+- Paiement en ligne Wave et Orange Money, par leurs API marchandes.
+- Suivi de commande et comptes clients.
+
+## Aperçu
+
+| Accueil | Réseaux sociaux | Fiche produit |
+| --- | --- | --- |
+| ![Accueil](docs/captures/accueil-desktop.jpg) | ![Réseaux sociaux](docs/captures/reseaux-sociaux-desktop.jpg) | ![Fiche produit](docs/captures/fiche-produit-desktop.jpg) |

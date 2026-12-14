@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import { site, socials, whatsappLink } from '../data/site';
+import { universes } from '../data/universes';
+const { socialBand = true } = Astro.props as { socialBand?: boolean };
+const year = new Date().getFullYear();
+---
+{socialBand && (
+<section class="social-band" aria-labelledby="social-band-title">
+  <div class="container social-band__inner">
+    <div>
+      <p class="eyebrow eyebrow--light">Communauté TMTC</p>
+      <h2 id="social-band-title">Suivez-nous, partagez vos senteurs.</h2>
+      <p>Nouveautés, arrivages et offres sont publiés en premier sur nos réseaux.</p>
+    </div>
+    <ul class="social-band__list" role="list">
+      {socials.map((s) => (
+        <li>
+          <a href={s.url} target="_blank" rel="noopener" style={`--brand:${s.color}`} data-social={s.key}>
+            <span class="social-band__icon"><Icon name={s.key} size={22} /></span>
+            <span class="social-band__txt"><strong>{s.label}</strong><small>{s.handle}</small></span>
+            <span class="social-band__cta">{s.cta}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+)}
+
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a href="/" class="footer__logo">
+        <img src="/images/logo-tmtc.webp" alt="" width="64" height="64" loading="lazy" />
+        <span><strong>TMTC</strong><small>{site.legalName}</small></span>
+      </a>
+      <p>Parfumerie sénégalaise : parfums, thiouraye, encens, huiles, soins du corps et articles religieux, sélectionnés avec exigence et livrés chez vous.</p>
+      <a class="btn btn--whatsapp btn--sm" href={whatsappLink('Bonjour TMTC, j’ai une question.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> {site.whatsapp.display}</a>
+    </div>
+
+    <nav aria-label="Univers">
+      <h3>La boutique</h3>
+      <ul role="list">
+        <li><a href="/boutique/">Tous les produits</a></li>
+        {universes.map((u) => <li><a href={`/boutique/${u.slug}/`}>{u.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Informations">
+      <h3>Informations</h3>
+      <ul role="list">
+        <li><a href="/a-propos/">À propos de TMTC</a></li>
+        <li><a href="/reseaux-sociaux/">Nos réseaux sociaux</a></li>
+        <li><a href="/livraison-paiement/">Livraison & paiement</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/politique-de-confidentialite/">Confidentialité</a></li>
+        <li><a href={site.groupUrl} target="_blank" rel="noopener">TMTC Groupe</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h3>Nous trouver</h3>
+      <ul role="list" class="footer__contact">
+        <li><Icon name="pin" size={18} /><a href={site.address.mapsUrl} target="_blank" rel="noopener">{site.address.street}, {site.address.city}</a></li>
+        <li><Icon name="clock" size={18} /><span>{site.hours}</span></li>
+        <li><Icon name="phone" size={18} /><span>{site.phones.map((p) => <a href={`tel:${p.tel}`}>{p.display}</a>)}</span></li>
+        <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer__bottom">
+    <p>© {year} TMTC — {site.legalName}. Tous droits réservés.</p>
+    <div class="footer__pay">
+      <span>Paiement à la livraison</span>
+      <ul role="list"><li>Wave</li><li>Orange Money</li><li>Espèces</li></ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .social-band { background: var(--ink); color: #fff; padding-block: clamp(40px, 6vw, 64px); position: relative; overflow: hidden; }
+  .social-band::before { content: ''; position: absolute; width: 520px; height: 520px; right: -160px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgba(229,27,32,0.35), transparent 65%); }
+  .social-band__inner { position: relative; display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 40px; align-items: center; }
+  .social-band h2 { margin: 10px 0 8px; }
+  .social-band p { color: rgba(255,255,255,0.72); margin: 0; }
+  .social-band__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .social-band__list a { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--radius); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+  .social-band__list a:hover { background: rgba(255,255,255,0.1); border-color: var(--brand); transform: translateY(-2px); }
+  .social-band__icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--brand); color: #fff; flex: none; }
+  [data-social='tiktok'] .social-band__icon { background: #fff; color: #111; box-shadow: -2px -2px 0 #25F4EE, 2px 2px 0 #FE2C55; }
+  [data-social='instagram'] .social-band__icon { background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+  .social-band__txt { display: grid; min-width: 0; }
+  .social-band__txt small { color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .social-band__cta { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--gold-300); white-space: nowrap; }
+  @media (max-width: 900px) { .social-band__inner { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .social-band__list { grid-template-columns: 1fr; } }
+
+  .footer { background: var(--red-900); color: rgba(255,255,255,0.78); padding-top: 56px; font-size: 0.9rem; }
+  .footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 36px; padding-bottom: 40px; }
+  .footer h3 { font-family: var(--font-body); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--gold-300); margin-bottom: 16px; }
+  .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .footer__brand { display: grid; gap: 16px; align-content: start; justify-items: start; }
+  .footer__brand p { margin: 0; }
+  .footer__logo { display: flex; align-items: center; gap: 12px; }
+  .footer__logo img { border-radius: 50%; background: #fff; }
+  .footer__logo span { display: grid; line-height: 1.2; }
+  .footer__logo strong { font-family: var(--font-display); font-size: 1.6rem; color: #fff; letter-spacing: 0.04em; }
+  .footer__logo small { font-size: 0.72rem; color: var(--gold-300); }
+  .footer__contact li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+  .footer__contact :global(svg) { color: var(--gold-300); margin-top: 2px; }
+  .footer__contact span { display: grid; gap: 2px; }
+  .footer__bottom { border-top: 1px solid rgba(255,255,255,0.12); padding-block: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; font-size: 0.8rem; }
+  .footer__bottom p { margin: 0; }
+  .footer__pay { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .footer__pay ul { display: flex; gap: 6px; }
+  .footer__pay li { padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; font-size: 0.74rem; }
+  @media (max-width: 960px) { .footer__grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .footer__grid { grid-template-columns: 1fr; } }
+</style>

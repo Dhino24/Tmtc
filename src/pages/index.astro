@@ -1,0 +1,274 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import SocialHub from '../components/SocialHub.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import Reassurance from '../components/Reassurance.astro';
+import { site, socials, whatsappLink } from '../data/site';
+import { universes } from '../data/universes';
+import { products, productsIn, productsInCategory, featured, formatPrice } from '../lib/catalog';
+
+const uStats = universes.map((u) => {
+  const list = productsIn(u.categories);
+  const prices = list.map((p) => p.price).filter((n) => n > 0);
+  return { ...u, count: list.length, from: prices.length ? Math.min(...prices) : 0 };
+});
+const byU = Object.fromEntries(uStats.map((u) => [u.slug, u]));
+
+const nouveautes = products.filter((p) => p.price > 0).slice(0, 10);
+const rows = [
+  { title: 'Parfums de classe', text: 'Les grandes signatures orientales et occidentales, sélectionnées par TMTC.', href: '/categorie/parfums-de-classe/', items: featured(['parfums-de-classe'], 10) },
+  { title: 'Thiouraye & bakhour', text: '100 % senteurs signées TMTC, pour parfumer vos maisons.', href: '/categorie/thiouraye/', items: featured(['thiouraye'], 10) },
+  { title: 'Huiles de corps', text: 'Des huiles de parfum concentrées, à partir de 1.000 FCFA.', href: '/categorie/huile-de-corps/', items: featured(['huile-de-corps'], 10) },
+];
+const promos = [
+  { u: byU['parfums'], title: 'Parfums élégants et raffinés', tag: 'Parfumerie' },
+  { u: byU['thiouraye-encens'], title: 'Encens aux senteurs authentiques', tag: 'Thiouraye' },
+  { u: byU['huiles'], title: 'Huiles de parfum concentrées', tag: 'Huiles' },
+];
+const deo = productsInCategory('deodorant-de-corps').length;
+---
+<Base
+  title="TMTC — Parfums, thiouraye, huiles & bien-être au Sénégal"
+  description="Boutique officielle TMTC : 988 parfums, thiouraye, encens, huiles de corps, soins et articles religieux. Livraison partout au Sénégal, paiement à la livraison (Wave, Orange Money, espèces)."
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow eyebrow--light">Parfumerie sénégalaise · Dakar</p>
+        <h1>Vivez l’élégance <em class="serif-italic">au quotidien</em> avec TMTC.</h1>
+        <p class="hero__lead">Parfums, thiouraye, huiles et soins : {products.length} produits sélectionnés avec exigence, livrés chez vous partout au Sénégal.</p>
+        <div class="cluster hero__ctas">
+          <a class="btn btn--gold" href="/boutique/">Découvrir la boutique <Icon name="arrow-right" /></a>
+          <a class="btn btn--ghost-light" href={whatsappLink('Bonjour TMTC, je souhaite passer une commande.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Commander sur WhatsApp</a>
+        </div>
+        <div class="hero__social">
+          <span>Suivez-nous</span>
+          <SocialLinks tone="light" size={16} />
+          <a href="/reseaux-sociaux/" class="hero__social-link">{socials.find((s) => s.key === 'tiktok')?.handle} · {socials.find((s) => s.key === 'instagram')?.handle}</a>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__frame">
+          <img src="/images/hero-tmtc.webp" srcset="/images/hero-tmtc-768.webp 768w, /images/hero-tmtc.webp 1536w" sizes="(max-width: 900px) 92vw, 620px" alt="Parfums, crèmes et huiles TMTC sur fond rouge et or" width="1536" height="1026" fetchpriority="high" />
+        </div>
+        <div class="hero__card hero__card--a">
+          <Icon name="wallet" size={22} />
+          <span><strong>Paiement à la livraison</strong><small>Wave · Orange Money · espèces</small></span>
+        </div>
+        <div class="hero__card hero__card--b">
+          <strong>{site.stats[1].value}</strong><small>collaborateurs<br />à votre service</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Reassurance />
+
+  <!-- UNIVERS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Nos univers</p>
+          <h2>Tout l’art de bien sentir bon</h2>
+        </div>
+        <a class="link-arrow" href="/boutique/">Toute la boutique <Icon name="arrow-right" /></a>
+      </div>
+      <ul class="universes" role="list">
+        {uStats.filter((u) => u.count > 0).slice(0, 6).map((u, i) => (
+          <li class:list={['reveal', { 'universes__big': i === 0 }]}>
+            <a class="ucard" href={`/boutique/${u.slug}/`}>
+              <img src={u.image} alt="" loading="lazy" width="870" height="562" />
+              <span class="ucard__body">
+                <span class="ucard__count">{u.count} produits</span>
+                <span class="ucard__name">{u.name}</span>
+                <span class="ucard__short">{u.short}</span>
+                <span class="ucard__go"><Icon name="arrow-right" size={18} /></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- NOUVEAUTÉS -->
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Nouvel arrivage</p>
+          <h2>Les nouveautés TMTC</h2>
+          <p>Les derniers produits ajoutés à la boutique.</p>
+        </div>
+        <a class="link-arrow" href="/boutique/?tri=recent">Voir tout <Icon name="arrow-right" /></a>
+      </div>
+      <div class="rail">
+        {nouveautes.map((p, i) => <ProductCard product={p} eager={i < 2} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMOS (« à partir de » calculé sur le catalogue réel) -->
+  <section class="section section--tight">
+    <div class="container promos">
+      {promos.map((pr) => (
+        <a class="promo reveal" href={`/boutique/${pr.u.slug}/`}>
+          <img src={pr.u.image} alt="" loading="lazy" width="870" height="562" />
+          <span class="promo__body">
+            <span class="badge badge--soft">{pr.tag}</span>
+            <strong>{pr.title}</strong>
+            <span>À partir de <b>{formatPrice(pr.u.from)}</b></span>
+            <span class="link-arrow">Découvrir <Icon name="arrow-right" /></span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- RAILS CATÉGORIES -->
+  {rows.map((r, idx) => (
+    <section class:list={['section', 'section--tight', { 'section--white': idx % 2 === 1 }]}>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>{r.title}</h2>
+            <p>{r.text}</p>
+          </div>
+          <a class="link-arrow" href={r.href}>Afficher tout <Icon name="arrow-right" /></a>
+        </div>
+        <div class="rail">{r.items.map((p) => <ProductCard product={p} />)}</div>
+      </div>
+    </section>
+  ))}
+
+  <!-- RÉSEAUX SOCIAUX -->
+  <SocialHub />
+
+  <!-- HISTOIRE -->
+  <section class="section">
+    <div class="container grid-2 story">
+      <div class="story__media reveal">
+        <img src="/images/ambiance-soins.webp" alt="Produits de soin TMTC" loading="lazy" width="640" height="752" />
+        <div class="story__seal"><img src="/images/logo-tmtc.webp" alt="" width="110" height="110" loading="lazy" /></div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Qui sommes-nous</p>
+        <h2>{site.legalName}</h2>
+        <p class="lead">Née d’une volonté de renaître plus fort, TMTC a été fondée sur une promesse centrale : <strong>qualité et garantie</strong>. Aujourd’hui, TMTC s’impose comme l’une des parfumeries de référence au Sénégal — et devient un véritable acteur industriel.</p>
+        <ul class="stats" role="list">
+          {site.stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+        </ul>
+        <div class="cluster">
+          <a class="btn btn--primary" href="/a-propos/">Notre histoire <Icon name="arrow-right" /></a>
+          <a class="btn btn--ghost" href="/contact/">Nous rendre visite</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUES -->
+  <section class="brands" aria-label="Nos partenaires">
+    <div class="brands__track">
+      {[...site.brands, ...site.brands].map((b) => <span>{b}</span>)}
+    </div>
+  </section>
+
+  <!-- NOUVEAUTÉS PAR WHATSAPP -->
+  <section class="section section--tight">
+    <div class="container">
+      <div class="newsletter reveal">
+        <div>
+          <p class="eyebrow">Ne ratez rien</p>
+          <h2>Recevez nos nouveautés sur WhatsApp</h2>
+          <p>Arrivages, coffrets et offres : un message, et vous êtes informé·e en premier. {deo} déodorants, {byU['soins-corps'].count} soins du corps et bien plus vous attendent.</p>
+        </div>
+        <div class="newsletter__actions">
+          <a class="btn btn--whatsapp" href={whatsappLink('Bonjour TMTC, je souhaite recevoir vos nouveautés et offres.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> M’inscrire sur WhatsApp</a>
+          <SocialLinks variant="pills" only={['tiktok', 'instagram', 'facebook']} />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; color: #fff; background: radial-gradient(110% 130% at 90% 10%, var(--red-600) 0%, var(--red-800) 42%, var(--red-900) 100%); }
+  .hero::before { content: ''; position: absolute; inset: 0; opacity: 0.14; background-image: repeating-radial-gradient(circle at 0% 100%, transparent 0 52px, var(--gold-300) 53px 54px); pointer-events: none; }
+  .hero__inner { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; padding-block: clamp(44px, 7vw, 96px); }
+  .hero h1 { margin: 16px 0; }
+  .hero h1 em { color: var(--gold-300); }
+  .hero__lead { font-size: 1.08rem; color: rgba(255,255,255,0.82); max-width: 50ch; }
+  .hero__ctas { margin-top: 26px; }
+  .hero__social { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 0.8rem; }
+  .hero__social > span { text-transform: uppercase; letter-spacing: 0.18em; color: var(--gold-300); font-size: 0.68rem; }
+  .hero__social-link { color: rgba(255,255,255,0.75); }
+  .hero__social-link:hover { color: #fff; text-decoration: underline; }
+  .hero__visual { position: relative; }
+  .hero__frame { border-radius: 260px 260px var(--radius-lg) var(--radius-lg); overflow: hidden; border: 1px solid rgba(230, 205, 143, 0.5); box-shadow: var(--shadow-lg); aspect-ratio: 4 / 4.2; }
+  .hero__frame img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__card { position: absolute; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.96); color: var(--ink); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow-lg); }
+  .hero__card span, .hero__card--b { line-height: 1.25; }
+  .hero__card small { display: block; color: var(--muted); font-size: 0.74rem; }
+  .hero__card strong { font-size: 0.88rem; }
+  .hero__card--a { left: -24px; bottom: 32px; }
+  .hero__card--a :global(svg) { color: var(--red-700); }
+  .hero__card--b { right: -14px; top: 40px; flex-direction: column; align-items: start; gap: 2px; }
+  .hero__card--b strong { font-family: var(--font-display); font-size: 2rem; color: var(--red-700); line-height: 1; }
+  @media (max-width: 900px) {
+    .hero__inner { grid-template-columns: 1fr; }
+    .hero__visual { max-width: 520px; margin-inline: auto; width: 100%; }
+    .hero__card--a { left: 8px; } .hero__card--b { right: 8px; }
+  }
+
+  .universes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 250px; gap: 18px; }
+  .universes__big { grid-column: span 2; grid-row: span 2; }
+  .ucard { position: relative; display: block; height: 100%; border-radius: var(--radius-lg); overflow: hidden; background: var(--sand); isolation: isolate; }
+  .ucard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; z-index: -2; }
+  .ucard::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(63, 6, 8, 0) 30%, rgba(63, 6, 8, 0.88) 100%); }
+  .ucard:hover img { transform: scale(1.06); }
+  .ucard__body { position: absolute; inset: auto 0 0 0; padding: 20px 68px 20px 20px; color: #fff; display: grid; gap: 4px; }
+  .ucard__count { font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-300); font-weight: 600; }
+  .ucard__name { font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; line-height: 1.15; }
+  .universes__big .ucard__name { font-size: 2.2rem; }
+  .ucard__short { font-size: 0.84rem; color: rgba(255,255,255,0.8); display: none; }
+  .universes__big .ucard__short { display: block; max-width: 40ch; }
+  .ucard__go { position: absolute; right: 18px; bottom: 20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); display: grid; place-items: center; transition: background 0.2s, color 0.2s; }
+  .ucard:hover .ucard__go { background: var(--gold); color: var(--red-900); }
+  @media (max-width: 960px) { .universes { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 210px; } .universes__big { grid-column: span 2; grid-row: span 1; } }
+  @media (max-width: 520px) { .universes { grid-auto-rows: 170px; gap: 12px; } .ucard__name { font-size: 1.15rem; } .ucard__body { padding: 14px; } .ucard__count { font-size: 0.62rem; letter-spacing: 0.1em; } .universes__big .ucard__name { font-size: 1.6rem; } .ucard__go { display: none; } }
+
+  .promos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .promo { position: relative; display: block; border-radius: var(--radius-lg); overflow: hidden; background: #fff; min-height: 230px; border: 1px solid var(--line); isolation: isolate; }
+  .promo img { position: absolute; top: 0; right: 0; width: 58%; height: 100%; object-fit: cover; object-position: 75% center; z-index: -1; transition: transform 0.6s; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 35%); mask-image: linear-gradient(90deg, transparent 0, #000 35%); }
+  .promo:hover img { transform: scale(1.04); }
+  .promo__body { display: grid; gap: 8px; justify-items: start; padding: 24px; max-width: 60%; height: 100%; align-content: center; }
+  .promo__body strong { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; font-weight: 600; }
+  .promo__body b { color: var(--red-700); }
+  @media (max-width: 960px) { .promos { grid-template-columns: 1fr; } }
+
+  .story__media { position: relative; border-radius: var(--radius-lg); overflow: visible; }
+  .story__media > img { border-radius: var(--radius-lg); width: 100%; max-height: 560px; object-fit: cover; }
+  .story__seal img { border-radius: 50%; }
+  .story__seal { position: absolute; right: -18px; bottom: -18px; width: 130px; height: 130px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow-lg); }
+  .stats { list-style: none; padding: 0; margin: 24px 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stats li { display: grid; gap: 2px; padding: 14px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); }
+  .stats strong { font-family: var(--font-display); font-size: 1.8rem; color: var(--red-700); line-height: 1; }
+  .stats span { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } .story__seal { right: 8px; width: 100px; height: 100px; } }
+
+  .brands { background: var(--red-700); color: var(--gold-100); overflow: hidden; padding-block: 18px; }
+  .brands__track { display: flex; gap: 56px; width: max-content; animation: marquee 32s linear infinite; }
+  .brands__track span { font-family: var(--font-display); font-size: 1.35rem; font-style: italic; white-space: nowrap; display: inline-flex; align-items: center; gap: 56px; }
+  .brands__track span::after { content: '✦'; font-style: normal; font-size: 0.8rem; color: var(--gold); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  .newsletter { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; padding: clamp(24px, 4vw, 44px); border-radius: var(--radius-lg); background: var(--gold-100); border: 1px solid var(--gold-300); }
+  .newsletter h2 { margin: 8px 0; }
+  .newsletter p { margin: 0; color: var(--ink-2); }
+  .newsletter__actions { display: grid; gap: 14px; justify-items: start; }
+  @media (max-width: 860px) { .newsletter { grid-template-columns: 1fr; } }
+</style>

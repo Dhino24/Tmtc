@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import { formatPrice, primaryCategory, type Product } from '../lib/catalog';
+
+interface Props {
+  product: Product;
+  eager?: boolean;
+}
+const { product: p, eager = false } = Astro.props;
+const img = p.images[0];
+const cat = primaryCategory(p);
+---
+<article class="pcard">
+  <a class="pcard__media" href={`/produit/${p.slug}/`} tabindex="-1" aria-hidden="true">
+    {img && <img src={img.thumb} alt="" width="450" height="450" loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+    {p.onSale && <span class="badge badge--sale pcard__badge">Promo</span>}
+  </a>
+  <div class="pcard__body">
+    {cat && <span class="pcard__cat">{cat.name}</span>}
+    <h3 class="pcard__name"><a href={`/produit/${p.slug}/`}>{p.name}</a></h3>
+    <div class="pcard__foot">
+      <p class="pcard__price">
+        {p.onSale && <del>{formatPrice(p.regularPrice)}</del>}
+        <span>{formatPrice(p.price)}</span>
+      </p>
+      {p.price > 0 ? (
+        <button
+          class="pcard__add"
+          type="button"
+          aria-label={`Ajouter ${p.name} au panier`}
+          data-add-to-cart
+          data-slug={p.slug}
+          data-name={p.name}
+          data-price={p.price}
+          data-image={img?.thumb}
+        >
+          <Icon name="plus" size={18} />
+        </button>
+      ) : (
+        <a class="pcard__add" href={`/produit/${p.slug}/`} aria-label={`Demander le prix de ${p.name}`}><Icon name="chat" size={17} /></a>
+      )}
+    </div>
+  </div>
+</article>

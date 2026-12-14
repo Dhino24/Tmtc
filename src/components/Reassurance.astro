@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+const items = [
+  { icon: 'truck', title: 'Livraison à domicile', text: 'Partout au Sénégal, rapide et sécurisée.' },
+  { icon: 'wallet', title: 'Paiement à la livraison', text: 'Wave, Orange Money ou espèces.' },
+  { icon: 'shield', title: 'Qualité garantie', text: 'Produits soigneusement sélectionnés.' },
+  { icon: 'whatsapp', title: 'Conseil 7j/7', text: 'Sur WhatsApp, de 8h à 20h.' },
+];
+---
+<section class="reassure" aria-label="Nos engagements">
+  <div class="container">
+    <ul class="reassure__list" role="list">
+      {items.map((i) => (
+        <li>
+          <span class="reassure__icon"><Icon name={i.icon} size={24} /></span>
+          <span><strong>{i.title}</strong><small>{i.text}</small></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .reassure { background: var(--white); border-block: 1px solid var(--line); }
+  .reassure__list { list-style: none; margin: 0; padding: 22px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .reassure__list li { display: flex; align-items: center; gap: 14px; }
+  .reassure__icon { width: 50px; height: 50px; border-radius: 50%; background: var(--red-50); color: var(--red-700); display: grid; place-items: center; flex: none; }
+  .reassure__list span { display: grid; line-height: 1.35; }
+  .reassure__list strong { font-size: 0.9rem; }
+  .reassure__list small { color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 960px) { .reassure__list { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .reassure__list { grid-template-columns: 1fr 1fr; gap: 14px; } .reassure__icon { width: 40px; height: 40px; } .reassure__list small { display: none; } }
+</style>

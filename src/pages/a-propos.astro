@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import SocialHub from '../components/SocialHub.astro';
+import { site } from '../data/site';
+
+const pillars = [
+  { icon: 'shield', title: 'Exigence & qualité', text: 'Un engagement indéfectible envers la qualité : des produits certifiés et garantis pour nos clients et partenaires.' },
+  { icon: 'store', title: 'Production locale', text: 'Avec nos 2 usines modernes de production, nous dynamisons l’industrie cosmétique et agro-alimentaire locale au Sénégal.' },
+  { icon: 'leaf', title: 'Résilience & fiabilité', text: 'Construite sur une forte volonté, TMTC a su se relever des épreuves pour devenir un acteur industriel solide.' },
+  { icon: 'sparkle', title: 'Vision 2028', text: 'Notre objectif stratégique : parvenir d’ici 2028 à une production 100 % sénégalaise, autonome et pérenne.' },
+];
+const commitments = [
+  { title: 'Standard international', text: 'Des produits conformes aux plus hauts standards de qualité internationaux.' },
+  { title: 'Prix optimisés pour le marché local', text: 'Des prix abordables, sans compromis sur la qualité.' },
+  { title: 'Couverture Afrique de l’Ouest', text: 'Une présence croissante au Sénégal, au Mali et dans toute la sous-région.' },
+  { title: 'Moins de dépendance aux importations', text: 'Développer la fabrication locale pour une industrie autonome et pérenne.' },
+];
+---
+<Base socialBand={false} title="À propos — Taahir Mondial Trading Corporation" description="L’histoire de TMTC (Taahir Mondial Trading Corporation), parfumerie sénégalaise fondée par El Hadj Ibra Fall : qualité, production locale et vision 2028.">
+  <PageHero
+    title="L’excellence parfumerie, made in Sénégal"
+    eyebrow="À propos de TMTC"
+    text="TMTC s’engage à bâtir une industrie forte, capable de répondre aux besoins de la nation et de la sous-région avec des standards d’excellence internationaux."
+    image="/images/hero-tmtc-768.webp"
+    crumbs={[{ href: '/', label: 'Accueil' }, { label: 'À propos' }]}
+  />
+
+  <section class="section">
+    <div class="container grid-2">
+      <div class="reveal">
+        <p class="eyebrow">Notre histoire</p>
+        <h2>Une histoire de résilience</h2>
+        <div class="prose">
+          <p>L’histoire de <strong>Taahir Mondial Trading Corporation (TMTC)</strong> n’est pas simplement celle d’une réussite commerciale ; c’est le récit d’une résilience exemplaire. Née d’une volonté de renaître plus fort suite à de grandes épreuves entrepreneuriales, TMTC a été fondée sur une promesse centrale : <strong>qualité et garantie</strong>.</p>
+          <p>Aujourd’hui, TMTC s’impose comme l’une des meilleures parfumeries du Sénégal. Bien plus qu’un distributeur, l’entreprise a franchi une étape décisive en devenant un véritable acteur industriel, transformant chaque défi en opportunité de création d’emplois.</p>
+        </div>
+      </div>
+      <ul class="kpis reveal" role="list">
+        {site.stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head section-head--center"><div><p class="eyebrow">Nos piliers</p><h2>Ce qui nous guide</h2></div></div>
+      <ul class="pillars" role="list">
+        {pillars.map((p, i) => (
+          <li class="reveal" style={`transition-delay:${i * 80}ms`}>
+            <span class="pillars__num">0{i + 1}</span>
+            <Icon name={p.icon} size={28} />
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container founder">
+      <div class="founder__seal reveal"><img src="/images/logo-tmtc.webp" alt="Sceau TMTC — Taahir Mondial Trading Corporation" width="200" height="200" loading="lazy" /></div>
+      <div class="reveal">
+        <p class="eyebrow">Notre fondateur</p>
+        <h2>M. El Hadj Ibra Fall</h2>
+        <p class="founder__role">Fondateur & Directeur Général</p>
+        <div class="prose">
+          <p>Son parcours est forgé par une solide formation spirituelle et académique. Formé d’abord au daara, où il mémorise le Saint Coran pour y puiser intégrité et discipline, il intègre ensuite l’école franco-arabe Al-Falah, puis perfectionne son leadership et son anglais au British Council afin de s’ouvrir sur le monde.</p>
+          <p>La parfumerie est pour lui un héritage. Inspiré par l’expertise de son père, il fait ses premières armes avec TAIBA, puis consolide son savoir-faire lors de quatre années charnières au sein d’Al Rehab, où il maîtrise les fragrances précieuses et la distribution.</p>
+          <p>Face aux défis rencontrés, il a fait preuve d’une détermination sans faille. De cette expérience est née TMTC, une entreprise ambitieuse, tournée vers l’indépendance nationale et engagée à promouvoir l’excellence industrielle du Sénégal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="container">
+      <blockquote class="quote reveal">
+        <p>« Nous ne voulons plus seulement importer l’excellence, nous voulons la créer ici. »</p>
+        <footer>Notre ambition : bâtir le futur de la beauté sénégalaise</footer>
+      </blockquote>
+      <ul class="commit" role="list">
+        {commitments.map((c) => <li class="reveal"><Icon name="check" size={20} /><div><strong>{c.title}</strong><p>{c.text}</p></div></li>)}
+      </ul>
+      <div class="partners reveal">
+        <p class="eyebrow">Nos partenaires</p>
+        <ul role="list">{site.brands.map((b) => <li>{b}</li>)}</ul>
+      </div>
+      <div class="cluster" style="justify-content:center;margin-top:32px">
+        <a class="btn btn--primary" href="/boutique/">Découvrir nos produits <Icon name="arrow-right" /></a>
+        <a class="btn btn--ghost" href={site.groupUrl} target="_blank" rel="noopener">Site du groupe TMTC</a>
+      </div>
+    </div>
+  </section>
+
+  <SocialHub compact title="Suivez l’aventure TMTC" intro="Coulisses, nouveautés et vie de la boutique : rejoignez-nous sur nos réseaux." />
+</Base>
+
+<style>
+  .kpis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kpis li { padding: 28px 24px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); display: grid; gap: 4px; }
+  .kpis li:nth-child(1), .kpis li:nth-child(4) { background: var(--red-700); color: #fff; border-color: var(--red-700); }
+  .kpis strong { font-family: var(--font-display); font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1; color: var(--red-700); }
+  .kpis li:nth-child(1) strong, .kpis li:nth-child(4) strong { color: var(--gold-300); }
+  .kpis span { font-size: 0.86rem; }
+  .pillars { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .pillars li { position: relative; padding: 28px 22px; border-radius: var(--radius-lg); background: var(--cream); border: 1px solid var(--line); }
+  .pillars li > :global(svg) { color: var(--red-700); margin-bottom: 16px; }
+  .pillars h3 { font-size: 1.2rem; }
+  .pillars p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+  .pillars__num { position: absolute; top: 18px; right: 20px; font-family: var(--font-display); font-size: 2rem; color: var(--gold-300); }
+  @media (max-width: 960px) { .pillars { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .pillars { grid-template-columns: 1fr; } .kpis { grid-template-columns: 1fr 1fr; } }
+  .founder { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .founder__seal { aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow-lg); padding: 12%; border: 1px solid var(--line); }
+  .founder__seal img { width: 100%; border-radius: 50%; }
+  .founder__role { color: var(--gold); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.78rem; }
+  @media (max-width: 860px) { .founder { grid-template-columns: 1fr; } .founder__seal { max-width: 240px; } }
+  .quote { margin: 0 auto 40px; text-align: center; max-width: 860px; }
+  .quote p { font-family: var(--font-display); font-style: italic; font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.3; color: var(--red-800); }
+  .quote footer { color: var(--muted); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.75rem; font-weight: 600; }
+  .commit { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .commit li { display: flex; gap: 14px; padding: 18px 20px; border-radius: var(--radius); background: var(--white); border: 1px solid var(--line); }
+  .commit li > :global(svg) { color: var(--ok); flex: none; margin-top: 2px; }
+  .commit p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+  @media (max-width: 720px) { .commit { grid-template-columns: 1fr; } }
+  .partners { margin-top: 40px; text-align: center; }
+  .partners ul { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .partners li { padding: 10px 18px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); font-family: var(--font-display); font-style: italic; font-size: 1.05rem; }
+</style>

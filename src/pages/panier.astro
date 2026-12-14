@@ -1,0 +1,186 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+const regions = ['Dakar', 'Thiès', 'Diourbel', 'Fatick', 'Kaffrine', 'Kaolack', 'Kédougou', 'Kolda', 'Louga', 'Matam', 'Saint-Louis', 'Sédhiou', 'Tambacounda', 'Ziguinchor'];
+---
+<Base waFloat={false} title="Panier & commande" description="Finalisez votre commande TMTC : paiement à la livraison par Wave, Orange Money ou espèces." noindex>
+  <section class="page-hero page-hero--slim">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="/">Accueil</a><Icon name="chevron-right" size={12} /><span aria-current="page">Panier</span></nav>
+      <h1>Votre commande</h1>
+      <p>Vérifiez votre panier, indiquez vos coordonnées : votre commande part sur WhatsApp et un conseiller TMTC vous la confirme.</p>
+    </div>
+  </section>
+
+  <div class="container checkout" data-checkout>
+    <section class="checkout__cart" aria-labelledby="cart-h">
+      <h2 id="cart-h">Panier <span class="muted" data-co-count></span></h2>
+      <div data-co-items></div>
+      <a class="link-arrow" href="/boutique/"><Icon name="chevron-left" /> Continuer mes achats</a>
+    </section>
+
+    <section class="checkout__form" aria-labelledby="form-h" data-co-form-wrap>
+      <form class="card" data-co-form novalidate>
+        <h2 id="form-h">Livraison & paiement</h2>
+        <div class="form-grid">
+          <div class="field"><label for="co-name">Prénom et nom *</label><input class="input" id="co-name" name="name" required autocomplete="name" /></div>
+          <div class="field"><label for="co-phone">Téléphone *</label><input class="input" id="co-phone" name="phone" type="tel" required autocomplete="tel" placeholder="77 000 00 00" /></div>
+          <div class="field"><label for="co-region">Région *</label>
+            <select class="select" id="co-region" name="region" required>
+              {regions.map((r) => <option value={r}>{r}</option>)}
+            </select>
+          </div>
+          <div class="field"><label for="co-city">Ville / quartier *</label><input class="input" id="co-city" name="city" required autocomplete="address-level2" placeholder="Ex. : Sacré-Cœur 3" /></div>
+          <div class="field full"><label for="co-address">Adresse précise / point de repère</label><input class="input" id="co-address" name="address" autocomplete="street-address" placeholder="Rue, immeuble, repère…" /></div>
+          <fieldset class="field full">
+            <legend>Paiement à la livraison *</legend>
+            <div class="radio-cards">
+              {site.payment.methods.map((m, i) => (
+                <label class="radio-card"><input type="radio" name="payment" value={m} checked={i === 0} /><span>{m}</span></label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="field full"><label for="co-note">Note pour la commande</label><textarea class="textarea" id="co-note" name="note" placeholder="Créneau de livraison, précision sur un produit…"></textarea></div>
+        </div>
+
+        <dl class="summary">
+          <div><dt>Sous-total</dt><dd data-co-sub>0 FCFA</dd></div>
+          <div><dt>Livraison</dt><dd data-co-ship>—</dd></div>
+          <div class="summary__total"><dt>Total estimé</dt><dd data-co-total>0 FCFA</dd></div>
+        </dl>
+        <p class="form-error" role="alert" data-co-error hidden></p>
+        <button class="btn btn--whatsapp btn--block" type="submit"><Icon name="whatsapp" /> Envoyer ma commande sur WhatsApp</button>
+        <p class="checkout__legal">Aucun paiement en ligne : vous réglez à la livraison. Vos informations servent uniquement à traiter votre commande (voir la <a href="/politique-de-confidentialite/">politique de confidentialité</a>).</p>
+      </form>
+    </section>
+
+    <section class="card checkout__done" data-co-done hidden aria-live="polite">
+      <span class="checkout__done-icon"><Icon name="check" size={32} /></span>
+      <h2>Commande prête !</h2>
+      <p>WhatsApp s’est ouvert avec le récapitulatif de votre commande : il ne vous reste qu’à appuyer sur <strong>Envoyer</strong>. Un conseiller TMTC vous confirme la livraison.</p>
+      <p class="muted">WhatsApp ne s’est pas ouvert ? <a data-co-relink target="_blank" rel="noopener">Cliquez ici</a> ou appelez le <a href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a>.</p>
+      <div class="cluster" style="justify-content:center">
+        <button class="btn btn--primary" type="button" data-co-clear>J’ai envoyé ma commande</button>
+        <button class="btn btn--ghost" type="button" data-co-back>Modifier</button>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { getCart, subtotal, count, fmt, lineHtml, bindLineControls, onCartChange, clearCart } from '../scripts/cart';
+
+  const FEE = 2000;
+  const WA = '221774258787';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const items = $('[data-co-items]');
+  const form = $<HTMLFormElement>('[data-co-form]');
+  const region = $<HTMLSelectElement>('#co-region');
+  const err = $('[data-co-error]');
+  const done = $('[data-co-done]');
+  const formWrap = $('[data-co-form-wrap]');
+
+  const shipping = () => (region.value === 'Dakar' ? FEE : null);
+
+  function render() {
+    const cart = getCart();
+    $('[data-co-count]').textContent = cart.length ? `(${count(cart)} article${count(cart) > 1 ? 's' : ''})` : '';
+    items.innerHTML = cart.length
+      ? cart.map(lineHtml).join('')
+      : `<div class="cart-empty"><p><strong>Votre panier est vide.</strong></p><p>Ajoutez des produits depuis la boutique.</p><a class="btn btn--primary" href="/boutique/">Voir la boutique</a></div>`;
+    const sub = subtotal(cart);
+    const ship = shipping();
+    $('[data-co-sub]').textContent = fmt(sub);
+    $('[data-co-ship]').textContent = ship === null ? 'À confirmer selon la région' : fmt(ship);
+    $('[data-co-total]').textContent = fmt(sub + (ship ?? 0)) + (ship === null ? ' + livraison' : '');
+    formWrap.toggleAttribute('hidden', !cart.length && done.hidden);
+  }
+
+  bindLineControls(items);
+  onCartChange(render);
+  region.addEventListener('change', render);
+  render();
+
+  let lastLink = '';
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cart = getCart();
+    const fd = new FormData(form);
+    const v = (k: string) => String(fd.get(k) || '').trim();
+    const missing = [['name', 'votre nom'], ['phone', 'votre téléphone'], ['city', 'votre ville / quartier']].filter(([k]) => !v(k)).map(([, l]) => l);
+    if (!cart.length) missing.unshift('au moins un produit');
+    if (missing.length) {
+      err.textContent = `Merci d’indiquer ${missing.join(', ')}.`;
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    const sub = subtotal(cart);
+    const ship = shipping();
+    const lines = [
+      '🛍️ *Nouvelle commande — TMTC*',
+      '',
+      '*Articles*',
+      ...cart.map((i) => `• ${i.qty} × ${i.name} — ${fmt(i.price * i.qty)}`),
+      '',
+      `Sous-total : ${fmt(sub)}`,
+      `Livraison : ${ship === null ? 'à confirmer (' + v('region') + ')' : fmt(ship) + ' (Dakar)'}`,
+      `*Total estimé : ${fmt(sub + (ship ?? 0))}${ship === null ? ' + livraison' : ''}*`,
+      '',
+      '*Livraison*',
+      `Nom : ${v('name')}`,
+      `Téléphone : ${v('phone')}`,
+      `Région : ${v('region')}`,
+      `Ville / quartier : ${v('city')}`,
+      ...(v('address') ? [`Adresse : ${v('address')}`] : []),
+      `Paiement à la livraison : ${v('payment')}`,
+      ...(v('note') ? ['', `Note : ${v('note')}`] : []),
+    ];
+    lastLink = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(lastLink, '_blank', 'noopener');
+    $<HTMLAnchorElement>('[data-co-relink]').href = lastLink;
+    formWrap.hidden = true;
+    done.hidden = false;
+    done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  $('[data-co-clear]').addEventListener('click', () => {
+    clearCart();
+    location.href = '/?merci=1';
+  });
+  $('[data-co-back]').addEventListener('click', () => {
+    done.hidden = true;
+    formWrap.hidden = false;
+  });
+</script>
+
+<style>
+  .page-hero--slim { padding-block: clamp(32px, 5vw, 52px); }
+  .checkout { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: start; padding-block: 40px 72px; }
+  @media (max-width: 960px) { .checkout { grid-template-columns: 1fr; } }
+  .checkout h2 { font-size: 1.6rem; }
+  .checkout__cart { display: grid; gap: 12px; }
+  .checkout__cart > div { margin-bottom: 8px; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow-sm); }
+  .checkout__form { position: sticky; top: calc(var(--header-h) + 60px); }
+  .checkout__form[hidden] { display: none; }
+  @media (max-width: 960px) { .checkout__form { position: static; } }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .summary { margin: 24px 0 16px; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; }
+  .summary dt { color: var(--muted); }
+  .summary dd { margin: 0; font-weight: 600; text-align: right; }
+  .summary__total { padding-top: 10px; border-top: 1px dashed var(--line); font-size: 1.1rem; }
+  .summary__total dt { color: var(--ink); font-weight: 700; }
+  .summary__total dd { color: var(--red-700); font-weight: 700; }
+  .form-error { background: var(--red-50); color: var(--red-700); padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 500; }
+  .form-error[hidden] { display: none; }
+  .checkout__legal { font-size: 0.76rem; color: var(--muted); margin: 12px 0 0; }
+  .checkout__legal a { text-decoration: underline; }
+  .checkout__done { text-align: center; display: grid; justify-items: center; gap: 6px; }
+  .checkout__done[hidden] { display: none; }
+  .checkout__done a { color: var(--red-700); text-decoration: underline; cursor: pointer; }
+  .checkout__done-icon { width: 72px; height: 72px; border-radius: 50%; background: #e7f5ec; color: var(--ok); display: grid; place-items: center; margin-bottom: 8px; }
+</style>

@@ -1,0 +1,14 @@
+---
+/** Icône SVG : référence un symbole du sprite injecté une seule fois par page (voir Sprite.astro). */
+import { brands, strokes } from '../lib/icons';
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { name, size = 20, class: cls, label } = Astro.props;
+const id = name in brands || name in strokes ? name : 'globe';
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 24 24" {...a11y}><use href={`#i-${id}`} /></svg>
