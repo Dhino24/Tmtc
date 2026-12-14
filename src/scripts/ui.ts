@@ -1,4 +1,4 @@
-// Menu mobile, apparition au défilement, partage et chargement différé des intégrations sociales.
+// Menu mobile, partage et chargement différé des intégrations sociales (les animations sont dans motion.ts).
 const menu = document.querySelector<HTMLElement>('[data-menu]');
 const opener = document.querySelector<HTMLElement>('[data-menu-open]');
 function setMenu(open: boolean) {
@@ -15,19 +15,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false);
 });
-
-// Apparition douce des sections
-const io = 'IntersectionObserver' in window
-  ? new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.isIntersecting) {
-          en.target.classList.add('is-visible');
-          io?.unobserve(en.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -8% 0px' })
-  : null;
-document.querySelectorAll('.reveal').forEach((el) => (io ? io.observe(el) : el.classList.add('is-visible')));
 
 // Copier un lien
 document.addEventListener('click', async (e) => {

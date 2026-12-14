@@ -84,10 +84,25 @@ export function initBrowser(root: HTMLElement) {
     else if (state.tri === 'nom') results.sort(byName);
   }
 
+  // Animation d'arrivée des cartes : toutes après un filtre, seulement les nouvelles après « Voir plus ».
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastResults: P[] | null = null;
+  let lastShown = 0;
   function render() {
     if (!data) return;
     const slice = results.slice(0, state.shown);
+    const before = grid.children.length;
     grid.innerHTML = slice.map((p) => card(p, data!.cats)).join('');
+    if (!calm) {
+      // Premier rendu : les cartes du HTML statique déjà vues ne rejouent pas leur entrée.
+      const from = results === lastResults ? lastShown : lastResults === null ? before : 0;
+      [...grid.children].slice(from).forEach((c, i) => {
+        (c as HTMLElement).classList.add('pcard--in');
+        (c as HTMLElement).style.animationDelay = `${Math.min(i, 11) * 45}ms`;
+      });
+    }
+    lastResults = results;
+    lastShown = slice.length;
     const n = results.length;
     countEl.innerHTML = `<strong>${n}</strong> produit${n > 1 ? 's' : ''}${state.q ? ` pour « ${esc(state.q)} »` : ''}`;
     progress.textContent = n ? `${slice.length} sur ${n} produits` : '';

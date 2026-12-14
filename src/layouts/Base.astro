@@ -58,6 +58,8 @@ const organization = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Animations seulement si le visiteur ne demande pas « moins de mouvement » ; filet de sécurité si le script ne se charge pas. -->
+    <script is:inline>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion')},4000)})(document.documentElement)</script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -102,6 +104,7 @@ const organization = {
     <script>
       import '../scripts/cart';
       import '../scripts/ui';
+      import '../scripts/motion';
     </script>
   </body>
 </html>
