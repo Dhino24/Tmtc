@@ -27,6 +27,8 @@ interface Props {
   /** Bouton WhatsApp flottant (masqué sur la page de commande, déjà centrée sur WhatsApp). */
   waFloat?: boolean;
 }
+// Site de test (variable NOINDEX=1 sur Netlify) : aucune page n'est indexée.
+const previewSite = process.env.NOINDEX === '1';
 const { title, description = site.description, image = '/images/og-tmtc.jpg', type = 'website', jsonLd = [], noindex = false, socialBand = true, waFloat = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImage = new URL(image, site.url).href;
@@ -64,7 +66,7 @@ const organization = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(noindex || previewSite) && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#9b0f14" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
