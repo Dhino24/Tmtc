@@ -73,3 +73,30 @@ document.addEventListener('click', (e) => {
     document.body.appendChild(s);
   }
 });
+
+/* ---------- Bandeau du haut : promotion publiée depuis l'espace publication ---------- */
+(() => {
+  const msg = document.querySelector<HTMLElement>('[data-topbar-msg]');
+  if (!msg) return;
+  type Banner = { id: string; title: string; badge: string | null } | null;
+  const KEY = 'tmtc-banner';
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const apply = (b: Banner) => {
+    if (!b) return;
+    msg.classList.add('topbar__msg--promo');
+    msg.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkle"/></svg><a href="/actualites/#p-${encodeURIComponent(b.id)}">${b.badge ? `<b>${esc(b.badge)}</b>` : ''}<span>${esc(b.title)}</span></a>`;
+  };
+  // Mémorisé 3 minutes pendant la visite : pas de nouvelle requête à chaque page.
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (cached && Date.now() - cached.t < 180000) return apply(cached.b);
+  } catch { /* stockage indisponible */ }
+  fetch('/api/bandeau')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d) return;
+      try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), b: d.banner })); } catch { /* idem */ }
+      apply(d.banner);
+    })
+    .catch(() => { /* bandeau par défaut */ });
+})();

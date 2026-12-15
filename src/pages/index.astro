@@ -116,6 +116,21 @@ const noteList = NOTES.map((n) => {
 
   <Reassurance />
 
+  <!-- À LA UNE : publications de l'espace publication (/admin/), section masquée s'il n'y en a pas -->
+  <section class="section section--tight news-home" data-news-home hidden>
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">À la une</p>
+          <h2>Actualités de la boutique</h2>
+          <p>Arrivages, promotions et vidéos du moment.</p>
+        </div>
+        <a class="link-arrow" href="/actualites/">Toutes les actualités <Icon name="arrow-right" /></a>
+      </div>
+      <div class="feat-rail" data-news-rail></div>
+    </div>
+  </section>
+
   <!-- SIGNATURES -->
   <section class="section section--noir signature">
     <div class="container">
@@ -301,6 +316,10 @@ const noteList = NOTES.map((n) => {
     </div>
   </section>
 </Base>
+
+<script>
+  import '../scripts/news';
+</script>
 
 <style>
   .hero { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(48% 62% at 76% 52%, rgba(184, 149, 90, 0.2), transparent 70%), radial-gradient(70% 110% at 100% 0%, #3a1218 0%, transparent 62%), var(--noir); }

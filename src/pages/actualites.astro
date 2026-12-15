@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+---
+<Base
+  title="Actualités TMTC — nouveautés, promotions et vidéos"
+  description="Arrivages, promotions en cours et vidéos de la parfumerie TMTC à Dakar. Commandez sur WhatsApp, livraison partout au Sénégal."
+>
+  <PageHero
+    eyebrow="Actualités"
+    title="Nouveautés, promotions et vidéos"
+    text="Les dernières nouvelles de la boutique, publiées par l’équipe TMTC : arrivages, offres du moment et coups de cœur."
+    crumbs={[{ href: '/', label: 'Accueil' }, { label: 'Actualités' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <div class="news-list" data-news aria-live="polite">
+        <p class="news-loading">Chargement des actualités…</p>
+      </div>
+      <noscript><p class="news-loading">Activez JavaScript pour voir les actualités, ou suivez-nous sur les réseaux.</p></noscript>
+      <div class="news-empty" data-news-empty hidden>
+        <h2>De nouvelles actualités arrivent bientôt</h2>
+        <p>En attendant, retrouvez nos arrivages, nos vidéos et nos offres sur les réseaux.</p>
+        <SocialLinks variant="pills" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/news';
+</script>

@@ -8,15 +8,15 @@ const path = Astro.url.pathname;
 const nav = [
   { href: '/boutique/', label: 'Boutique' },
   ...universes.slice(0, 5).map((u) => ({ href: `/boutique/${u.slug}/`, label: u.name })),
+  { href: '/actualites/', label: 'Actualités' },
   { href: '/reseaux-sociaux/', label: 'Nos réseaux', accent: true },
-  { href: '/a-propos/', label: 'À propos' },
   { href: '/contact/', label: 'Contact' },
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 <div class="topbar on-noir">
   <div class="container topbar__inner">
-    <p class="topbar__msg">
+    <p class="topbar__msg" data-topbar-msg>
       <Icon name="truck" size={16} />
       <span>Livraison partout au Sénégal · <strong>Paiement à la livraison</strong> (Wave, Orange Money, espèces)</span>
     </p>
@@ -92,6 +92,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
       <li><a href="/">Accueil</a></li>
       <li><a href="/boutique/">Toute la boutique</a></li>
       {universes.map((u) => <li><a href={`/boutique/${u.slug}/`}>{u.name}</a></li>)}
+      <li><a href="/actualites/">Actualités : nouveautés et promos</a></li>
       <li><a href="/reseaux-sociaux/" class="nav__accent"><Icon name="sparkle" size={14} /> Nos réseaux sociaux</a></li>
       <li><a href="/a-propos/">À propos</a></li>
       <li><a href="/livraison-paiement/">Livraison & paiement</a></li>
@@ -153,13 +154,15 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   .header__burger { display: none; }
 
   .nav { border-top: 1px solid rgba(217,192,141,0.1); }
-  .nav__list { justify-content: center; }
+  .nav__list { justify-content: center; justify-content: safe center; }
   .nav__list { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
   .nav__list::-webkit-scrollbar { display: none; }
-  .nav__list a { display: inline-flex; align-items: center; gap: 6px; padding: 14px 14px; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; position: relative; color: rgba(246,242,236,0.72); }
-  .nav__list a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 1px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s var(--ease); }
+  .nav__list a { display: inline-flex; align-items: center; gap: 6px; padding: 14px 12px; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; position: relative; color: rgba(246,242,236,0.72); }
+  .nav__list a::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 1px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s var(--ease); }
   .nav__list a:hover, .nav__list a[aria-current='page'] { color: #fff; }
   .nav__list a:hover::after, .nav__list a[aria-current='page']::after { transform: scaleX(1); }
+  @media (max-width: 1280px) { .nav__list { gap: 0; } .nav__list a { padding-inline: 10px; letter-spacing: 0.15em; } .nav__list a::after { left: 10px; right: 10px; } }
+  @media (max-width: 1120px) { .nav__list a { padding-inline: 7px; letter-spacing: 0.1em; } .nav__list a::after { left: 7px; right: 7px; } }
   .nav__accent { color: var(--gold-300) !important; }
   .nav__accent :global(svg) { color: var(--gold-300); }
 

@@ -1,0 +1,337 @@
+---
+// Espace publication : page interne (noindex), protégée par le mot de passe ADMIN_PASSWORD (Netlify).
+import '@fontsource-variable/bodoni-moda/opsz.css';
+import '@fontsource-variable/jost/index.css';
+import '../../styles/global.css';
+import Sprite from '../../components/Sprite.astro';
+import Icon from '../../components/Icon.astro';
+import { KINDS } from '../../lib/posts';
+
+const kinds = Object.entries(KINDS) as [keyof typeof KINDS, (typeof KINDS)[keyof typeof KINDS]][];
+const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 acheté = 1 offert'];
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Espace publication | TMTC</title>
+    <meta name="theme-color" content="#120b0c" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/admin.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TMTC Pub" />
+  </head>
+  <body class="adm" data-screen="login">
+    <Sprite />
+
+    <header class="adm-bar">
+      <a class="adm-bar__brand" href="/admin/">
+        <img src="/images/logo-tmtc.webp" alt="" width="36" height="36" />
+        <span><strong>TMTC</strong><small>Espace publication</small></span>
+      </a>
+      <nav class="adm-bar__nav" data-when-auth hidden>
+        <a href="/actualites/" target="_blank" rel="noopener">Voir le site</a>
+        <button type="button" class="linkbtn" data-logout>Déconnexion</button>
+      </nav>
+    </header>
+
+    <main class="adm-main">
+      <!-- Connexion -->
+      <section class="adm-login" data-view="login">
+        <form class="adm-card" data-login>
+          <h1>Espace publication</h1>
+          <p>Publiez nouveautés, promotions et vidéos sur le site, puis partagez-les sur TikTok, Instagram, Facebook et WhatsApp en quelques secondes.</p>
+          <div class="field">
+            <label for="adm-pw">Mot de passe</label>
+            <input class="input" id="adm-pw" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
+          <p class="form-error" role="alert" data-login-error hidden></p>
+        </form>
+      </section>
+
+      <!-- Liste -->
+      <section data-view="list" hidden>
+        <div class="adm-home">
+          <button type="button" class="adm-new" data-new>
+            <span class="adm-new__plus"><Icon name="plus" size={26} /></span>
+            <span><strong>Nouvelle publication</strong><small>Photo, vidéo, promotion ou annonce</small></span>
+          </button>
+          <a class="adm-tool" href="/studio/tiktok/">
+            <Icon name="tiktok" size={20} />
+            <span><strong>Visuel produit</strong><small>Studio TikTok : carrousel et vidéo d’un parfum</small></span>
+          </a>
+        </div>
+        <h2 class="adm-h2">Vos publications</h2>
+        <p class="adm-empty" data-empty hidden>Aucune publication pour l’instant. Commencez par « Nouvelle publication » : elle apparaîtra sur le site, puis vous la partagerez sur vos réseaux.</p>
+        <ul class="adm-posts" role="list" data-posts></ul>
+      </section>
+
+      <!-- Formulaire -->
+      <section data-view="edit" hidden>
+        <button type="button" class="adm-back" data-back>← Retour</button>
+        <h1 class="adm-h1" data-edit-title>Nouvelle publication</h1>
+        <form class="adm-form" data-form novalidate>
+          <fieldset class="adm-step">
+            <legend><span>1</span> Type</legend>
+            <div class="adm-kinds">
+              {kinds.map(([k, v]) => (
+                <button type="button" class="chip" data-kind={k} aria-pressed={k === 'nouveaute' ? 'true' : 'false'}>{v.emoji} {v.label}</button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="adm-step">
+            <legend><span>2</span> Photos et vidéo <small data-files-count></small></legend>
+            <label class="adm-drop">
+              <input type="file" accept="image/*,video/*" multiple data-files class="sr-only" />
+              <Icon name="plus" size={24} />
+              <strong>Ajouter des photos ou une vidéo</strong>
+              <small>Depuis la galerie ou l’appareil photo · 10 fichiers au plus · la 1re sert de couverture</small>
+            </label>
+            <ul class="adm-thumbs" role="list" data-thumbs></ul>
+            <details class="adm-more" data-link-box>
+              <summary>La vidéo est déjà sur TikTok, Instagram ou Facebook ?</summary>
+              <div class="field">
+                <label for="adm-link">Lien de la publication</label>
+                <input class="input" id="adm-link" name="link" type="url" inputmode="url" placeholder="https://www.tiktok.com/@tmtc010/video/…" />
+                <small class="adm-help">Le site affichera un bouton « Voir la vidéo » vers ce lien.</small>
+              </div>
+            </details>
+          </fieldset>
+
+          <fieldset class="adm-step">
+            <legend><span>3</span> Texte</legend>
+            <div class="field">
+              <label for="adm-title">Titre *</label>
+              <input class="input" id="adm-title" name="title" maxlength="110" required autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="adm-text">Message</label>
+              <textarea class="textarea" id="adm-text" name="text" rows="4" maxlength="2200" placeholder="Détails, notes, conditions de l’offre…"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="adm-step">
+            <legend><span>4</span> Produits concernés <small>facultatif</small></legend>
+            <div class="field adm-search">
+              <label for="adm-psearch" class="sr-only">Rechercher un produit</label>
+              <input class="input" id="adm-psearch" type="search" placeholder="Rechercher : Khamrah, Lattafa, thiouraye…" autocomplete="off" data-product-search />
+              <ul class="adm-results" role="list" data-product-results></ul>
+            </div>
+            <ul class="adm-linked" role="list" data-linked></ul>
+          </fieldset>
+
+          <fieldset class="adm-step" data-promo-box>
+            <legend><span>5</span> Offre et durée <small>facultatif</small></legend>
+            <div class="field">
+              <label for="adm-badge">Étiquette sur le visuel</label>
+              <input class="input" id="adm-badge" name="badge" maxlength="28" placeholder="Ex. : -20 %" autocomplete="off" />
+              <div class="adm-suggest">
+                {badges.map((b) => <button type="button" class="chip" data-badge-suggest>{b}</button>)}
+              </div>
+            </div>
+            <div class="field">
+              <label for="adm-until">Visible jusqu’au</label>
+              <input class="input" id="adm-until" name="until" type="date" data-until-min />
+              <small class="adm-help">La publication disparaît du site après cette date. Laissez vide pour la garder.</small>
+            </div>
+          </fieldset>
+
+          <fieldset class="adm-step">
+            <legend><span>6</span> Sur le site</legend>
+            <label class="switch"><input type="checkbox" name="visible" checked /><span>Visible sur le site <small>page Actualités</small></span></label>
+            <label class="switch"><input type="checkbox" name="home" checked /><span>À la une sur l’accueil</span></label>
+            <label class="switch"><input type="checkbox" name="banner" /><span>Bandeau en haut de toutes les pages <small>idéal pour une promotion</small></span></label>
+          </fieldset>
+
+          <p class="form-error" role="alert" data-form-error hidden></p>
+          <div class="adm-progress" data-progress hidden>
+            <div class="adm-progress__track"><div class="adm-progress__bar" data-progress-bar></div></div>
+            <p data-progress-label>Envoi…</p>
+          </div>
+          <div class="adm-submit">
+            <button class="btn btn--gold btn--block" type="submit" data-submit><span data-submit-label>Publier</span></button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Partage -->
+      <section data-view="share" hidden>
+        <button type="button" class="adm-back" data-back>← Mes publications</button>
+        <p class="adm-status" data-share-status></p>
+        <h1 class="adm-h1" data-share-title></h1>
+        <p class="adm-lead">Partagez maintenant sur vos réseaux : chaque bouton ouvre l’application avec les bons formats, et le texte est copié automatiquement. Cochez « Publié » pour garder la trace.</p>
+        <label class="switch adm-frame" data-frame-box><input type="checkbox" data-frame checked /><span>Cadre TMTC sur les photos <small>titre, prix et WhatsApp sur l’image</small></span></label>
+        <div class="adm-nets" data-nets></div>
+        <button type="button" class="btn btn--ghost btn--block adm-again" data-new>Nouvelle publication</button>
+      </section>
+    </main>
+
+    <div class="adm-toast" role="status" aria-live="polite" data-toast></div>
+
+    <script>
+      import '../../scripts/admin';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .adm { background: #f6f1ea; min-height: 100vh; }
+  .adm .linkbtn { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 0.82rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .adm .linkbtn--danger { color: var(--red-700); }
+  .adm .linkbtn[disabled] { opacity: 0.5; }
+
+  .adm-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(16px, env(safe-area-inset-left)); background: var(--noir); color: #f3ede4; }
+  .adm-bar__brand { display: flex; align-items: center; gap: 10px; color: inherit; }
+  .adm-bar__brand img { border-radius: 50%; }
+  .adm-bar__brand strong { display: block; font-family: var(--font-display); letter-spacing: 0.22em; font-weight: 500; color: var(--gold-300); }
+  .adm-bar__brand small { display: block; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: #b3a396; }
+  .adm-bar__nav { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; }
+  .adm-bar__nav a, .adm-bar__nav .linkbtn { color: #e9dfd2; }
+  .adm-bar__nav[hidden] { display: none; }
+
+  .adm-main { max-width: 760px; margin: 0 auto; padding: 22px 16px 80px; }
+  .adm [hidden] { display: none !important; }
+  .adm-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px 22px; display: grid; gap: 16px; box-shadow: 0 20px 40px -30px rgba(18, 11, 12, 0.35); }
+  .adm-login { max-width: 440px; margin: 6vh auto 0; }
+  .adm-login h1, .adm-h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.15; margin: 0; }
+  .adm-login p { margin: 0; color: var(--ink-2); }
+  .adm-h1 { margin-bottom: 18px; overflow-wrap: anywhere; }
+  .adm-h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 30px 0 12px; }
+  .adm-lead { color: var(--ink-2); margin: -6px 0 16px; }
+  .adm-back { background: none; border: 0; padding: 6px 0; margin-bottom: 8px; font: inherit; font-size: 0.88rem; color: var(--ink-2); cursor: pointer; }
+  .adm-help { color: var(--muted); font-size: 0.78rem; }
+  .adm .form-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--red-50); color: var(--red-700); font-size: 0.86rem; }
+
+  /* Accueil de l'admin */
+  .adm-home { display: grid; gap: 12px; }
+  .adm-new, .adm-tool { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; border-radius: 14px; padding: 18px; cursor: pointer; font: inherit; }
+  .adm-new { background: var(--noir); color: #f3ede4; border: 0; box-shadow: 0 18px 36px -22px rgba(18, 11, 12, 0.7); }
+  .adm-new__plus { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--gold); color: var(--noir); flex: none; }
+  .adm-new strong, .adm-tool strong { display: block; font-size: 1.08rem; }
+  .adm-new small, .adm-tool small { display: block; opacity: 0.75; font-size: 0.82rem; margin-top: 2px; }
+  .adm-tool { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .adm-empty { background: #fff; border: 1px dashed var(--gold); border-radius: 12px; padding: 18px; color: var(--ink-2); }
+
+  .adm-posts { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+  .post { display: grid; grid-template-columns: 84px 1fr; gap: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+  .post--loading { display: block; color: var(--ink-2); }
+  .post__thumb { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--noir); color: var(--gold-300); display: grid; place-items: center; }
+  .post__thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .post__play { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(18, 11, 12, 0.75); color: #fff; }
+  .post__body { min-width: 0; }
+  .post__top { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; flex-wrap: wrap; }
+  .post__kind { font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-700); font-weight: 600; }
+  .pill { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .pill--on { background: #e3f3e8; color: #17703a; }
+  .pill--off { background: #efe9e2; color: #7a6c62; }
+  .post__title { font-family: var(--font-display); font-weight: 500; font-size: 1.08rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+  .post__meta, .post__nets { margin: 4px 0 0; font-size: 0.78rem; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .post__net { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--noir); color: #fff; }
+  .post__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+  /* Formulaire */
+  .adm-form { display: grid; gap: 14px; }
+  .adm-step { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0; display: grid; gap: 14px; min-width: 0; }
+  .adm-step legend { float: left; width: 100%; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1rem; margin: 0; padding: 0; }
+  .adm-step legend + * { clear: both; }
+  .adm-step legend span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--noir); color: var(--gold-300); font-size: 0.78rem; }
+  .adm-step legend small { font-weight: 400; color: var(--muted); font-size: 0.78rem; margin-left: auto; }
+  .adm-step.is-highlight { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 149, 90, 0.15); }
+  .adm-kinds, .adm-suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+  .adm-kinds .chip { font-size: 0.86rem; padding: 10px 14px; }
+  .adm-suggest .chip { padding: 6px 10px; font-size: 0.74rem; }
+  .adm-drop { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 22px 14px; border: 1.5px dashed var(--gold); border-radius: 12px; background: #fbf8f3; cursor: pointer; color: var(--ink); }
+  .adm-drop svg { color: var(--gold-700); }
+  .adm-drop small { color: var(--ink-2); font-size: 0.78rem; }
+  .adm-drop:focus-within { box-shadow: 0 0 0 3px rgba(184, 149, 90, 0.35); }
+  .adm-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .adm-thumbs:empty { display: none; }
+  .thumb { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--noir); color: var(--gold-300); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb__ph { display: grid; place-items: center; height: 100%; }
+  .thumb--err { outline: 2px solid var(--red-700); }
+  .thumb__tag, .thumb__cover { position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.64rem; font-weight: 600; padding: 3px 6px; border-radius: 6px; background: rgba(18, 11, 12, 0.78); color: #fff; }
+  .thumb__cover { top: auto; bottom: 26px; background: var(--gold); color: var(--noir); }
+  .thumb__info { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; font-size: 0.64rem; color: #fff; background: linear-gradient(transparent, rgba(18, 11, 12, 0.85)); }
+  .thumb__btn { position: absolute; top: 5px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); color: var(--noir); cursor: pointer; }
+  .thumb__btn--rm { right: 5px; }
+  .thumb__btn--first { right: 40px; }
+  .adm-more summary { cursor: pointer; font-size: 0.88rem; color: var(--ink-2); }
+  .adm-more .field { margin-top: 10px; }
+
+  .adm-search { position: relative; }
+  .adm-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .adm-results button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .adm-results button:hover { border-color: var(--gold); }
+  .adm-results img, .linked img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #eee; flex: none; }
+  .adm-results span, .linked span { flex: 1; min-width: 0; }
+  .adm-results strong, .linked strong { display: block; font-size: 0.88rem; font-weight: 500; }
+  .adm-results small, .linked small { display: block; font-size: 0.76rem; color: var(--ink-2); }
+  .results__none { font-size: 0.84rem; color: var(--ink-2); padding: 4px; }
+  .adm-linked { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .adm-linked:empty { display: none; }
+  .linked { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: #fbf8f3; border: 1px solid var(--line); }
+  .linked button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; }
+
+  .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 0.92rem; }
+  .switch input { appearance: none; width: 46px; height: 28px; border-radius: 999px; background: #d8cfc4; position: relative; flex: none; cursor: pointer; transition: background 0.2s; }
+  .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s; }
+  .switch input:checked { background: var(--noir); }
+  .switch input:checked::after { transform: translateX(18px); background: var(--gold-300); }
+  .switch input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .switch small { display: block; color: var(--ink-2); font-size: 0.76rem; }
+
+  .adm-progress { display: grid; gap: 6px; }
+  .adm-progress__track { height: 8px; border-radius: 999px; background: #e7dfd5; overflow: hidden; }
+  .adm-progress__bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-300)); transition: width 0.3s; }
+  .adm-progress p { margin: 0; font-size: 0.82rem; color: var(--ink-2); }
+  .adm-submit { position: sticky; bottom: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, #f6f1ea 30%); }
+  .adm-submit .btn { min-height: 56px; font-size: 0.86rem; }
+
+  /* Partage */
+  .adm-status { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #e3f3e8; color: #17703a; font-size: 0.86rem; }
+  .adm-status a { color: inherit; font-weight: 600; }
+  .adm-frame { margin-bottom: 14px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .adm-nets { display: grid; gap: 14px; }
+  .net { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; }
+  .net__head { display: flex; align-items: center; gap: 12px; }
+  .net__head h3 { margin: 0; font-size: 1.02rem; }
+  .net__head small { color: var(--ink-2); font-size: 0.76rem; }
+  .net__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--noir); color: #fff; flex: none; }
+  .net--instagram .net__icon { background: linear-gradient(45deg, #f09433, #dc2743 55%, #bc1888); }
+  .net--facebook .net__icon { background: #1877f2; }
+  .net--whatsapp .net__icon { background: #1faa55; }
+  .net__done { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .net__done input { width: 20px; height: 20px; accent-color: #17703a; }
+  .net__previews { display: flex; gap: 8px; overflow-x: auto; align-items: center; font-size: 0.82rem; color: var(--ink-2); min-height: 40px; }
+  .net__state { font-size: 0.78rem; color: var(--ink-2); }
+  .pv { position: relative; margin: 0; flex: none; height: 150px; border-radius: 8px; overflow: hidden; background: var(--noir); }
+  .pv img { height: 100%; width: auto; display: block; }
+  .pv--9x16 { aspect-ratio: 9 / 16; }
+  .pv--4x5 { aspect-ratio: 4 / 5; }
+  .pv--9x16 img, .pv--4x5 img { width: 100%; object-fit: cover; }
+  .pv__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+  .net__cap { font-size: 0.84rem; line-height: 1.45; min-height: 130px; }
+  .net__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .net__tip { margin: 0; font-size: 0.78rem; color: var(--ink-2); }
+  .adm-again { margin-top: 22px; }
+
+  .adm-toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; width: min(92vw, 520px); transform: translate(-50%, 140%); padding: 14px 16px; border-radius: 12px; background: var(--noir); color: #f3ede4; font-size: 0.9rem; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6); opacity: 0; visibility: hidden; transition: transform 0.35s var(--ease, ease), opacity 0.35s, visibility 0s 0.35s; pointer-events: none; }
+  .adm-toast.is-on { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform 0.35s var(--ease, ease), opacity 0.35s; }
+  .adm-toast[data-tone='ok'] { border-left: 4px solid #3cc472; }
+  .adm-toast[data-tone='err'] { border-left: 4px solid #e2544f; }
+  body[data-screen='edit'] .adm-toast { bottom: 96px; }
+
+  @media (min-width: 640px) {
+    .adm-home { grid-template-columns: 1.4fr 1fr; }
+    .post { grid-template-columns: 96px 1fr auto; }
+    .post__thumb { width: 96px; height: 96px; }
+    .post__actions { grid-column: auto; flex-direction: column; align-items: stretch; border-top: 0; padding-top: 0; border-left: 1px solid var(--line); padding-left: 14px; }
+    .pv { height: 190px; }
+  }
+</style>

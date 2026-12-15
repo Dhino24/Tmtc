@@ -1,0 +1,13 @@
+{
+  "name": "TMTC — Espace publication",
+  "short_name": "TMTC Pub",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#f6f1ea",
+  "theme_color": "#120b0c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

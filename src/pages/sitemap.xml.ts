@@ -3,7 +3,7 @@ import { universes } from '../data/universes';
 import { site } from '../data/site';
 
 export function GET() {
-  const pages = ['/', '/boutique/', '/reseaux-sociaux/', '/a-propos/', '/contact/', '/livraison-paiement/', '/politique-de-confidentialite/'];
+  const pages = ['/', '/boutique/', '/actualites/', '/reseaux-sociaux/', '/a-propos/', '/contact/', '/livraison-paiement/', '/politique-de-confidentialite/'];
   const urls = [
     ...pages,
     ...universes.map((u) => `/boutique/${u.slug}/`),

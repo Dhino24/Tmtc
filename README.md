@@ -6,7 +6,7 @@ L'audit de l'ancien site et les points à faire confirmer sont dans [`docs/AUDIT
 
 ## Architecture
 
-- **[Astro](https://astro.build), site statique.** Il génère 1 043 pages : 988 fiches produits, les univers et catégories, et les pages institutionnelles. Pas de framework client : seulement quelques scripts TypeScript.
+- **[Astro](https://astro.build), site statique.** Il génère 1 046 pages : 988 fiches produits, les univers et catégories, et les pages institutionnelles. Pas de framework client : seulement quelques scripts TypeScript. Seul l'espace publication utilise des fonctions Netlify (voir plus bas).
 - **WooCommerce reste la source du catalogue.** `npm run sync` lit l'API publique WooCommerce Store et écrit `src/data/catalog.json`. Les images sont servies par tmtc.sn.
 - **Panier dans le navigateur** (localStorage). La commande part **par WhatsApp** au +221 77 425 87 87, sous forme d'un message prérempli : articles, total, livraison, coordonnées, moyen de paiement. Le paiement se fait à la livraison (Wave, Orange Money ou espèces), comme sur le site actuel.
 - **SEO :**
@@ -24,6 +24,7 @@ L'audit de l'ancien site et les points à faire confirmer sont dans [`docs/AUDIT
 | Accueil | icônes dans la bannière et grande section « Communauté TMTC » |
 | Fiches produits | boutons de partage (WhatsApp, Facebook, copie du lien) et bloc « Retrouvez-nous » |
 | Toutes les pages | bandeau sombre en pied de page et bouton WhatsApp flottant |
+| `/actualites/` | publications de l'espace publication, avec lien vers la vidéo TikTok ou Instagram d'origine |
 | `/reseaux-sociaux/` | vidéos TikTok et page Facebook intégrées (chargées seulement au clic, par respect des cookies), carte Instagram, partage, QR codes imprimables pour le showroom |
 
 ## Design
@@ -58,6 +59,49 @@ Fonctionnement :
 - **Images.** Elles transitent par `/media/*`, un relais Netlify vers `https://tmtc.sn/wp-content/uploads/*`. Il est généré par `scripts/write-redirects.mjs`. Sans ce relais, le navigateur refuserait d'exporter un canevas qui contient des photos d'un autre domaine.
 - **Données.** `src/pages/data/studio.json.ts` produit `/data/studio.json` au build : nom, prix, photos, notes et marque de chaque produit.
 - **Provenance des visiteurs.** Le lien à mettre dans la bio TikTok est `https://tmtc.sn/?utm_source=tiktok`. Un visiteur arrivé par ce lien est mémorisé 30 jours (`src/scripts/source.ts`). Ses commandes et messages WhatsApp se terminent alors par « (Vu sur TikTok) ». La même chose fonctionne avec `instagram` et `facebook`.
+
+## Espace publication
+
+`/admin/` est l'outil de l'équipe pour alimenter le site et les réseaux depuis un téléphone : nouveautés, promotions, vidéos et annonces. La page porte `noindex`, est exclue de `robots.txt` et est protégée par un mot de passe. Elle s'installe sur l'écran d'accueil comme une application (`public/admin.webmanifest`).
+
+1. **Nouvelle publication.** Choisir le type (nouveauté, promo, vidéo, annonce), ajouter jusqu'à 10 photos ou une vidéo (300 Mo au plus), un titre et un texte. En option :
+   - produits du catalogue liés ;
+   - badge (« -20 % », « Nouveau »…) ;
+   - date de fin, après laquelle la publication disparaît du site ;
+   - lien vers la publication TikTok, Instagram ou Facebook.
+2. **En ligne tout de suite, sans nouveau build.** La publication apparaît sur `/actualites/` et, si « À la une » est coché, sur l'accueil. Si « Bandeau » est coché, elle remplace aussi le message du bandeau du haut de toutes les pages.
+3. **Kit de partage par réseau** (TikTok, Instagram, Facebook, statut WhatsApp) :
+   - visuels encadrés aux couleurs de TMTC, en 1080 × 1920 ou 1080 × 1350, ou photos d'origine ;
+   - vidéo d'origine ;
+   - légende adaptée au réseau.
+
+   Sur téléphone, « Partager » copie la légende et ouvre le menu de partage avec les fichiers. La case « Publié » garde la trace des réseaux déjà servis.
+
+Les photos sont redimensionnées dans le navigateur avant l'envoi (2 048 px au plus).
+
+### Fonctionnement
+
+- **Fonctions Netlify** (`netlify/functions/`) :
+
+  | Adresse | Rôle |
+  | --- | --- |
+  | `/api/admin/*` | connexion, publications, envoi des fichiers ; jeton requis |
+  | `/api/feed` | publications visibles |
+  | `/api/bandeau` | message du bandeau |
+  | `/medias/:id` | photos et vidéos, avec prise en charge des requêtes `Range` |
+
+  Le code partagé est dans `netlify/shared/core.mts`.
+- **Stockage : Netlify Blobs.**
+  - Le magasin `tmtc-posts` contient une entrée JSON par publication.
+  - Le magasin `tmtc-media` contient les fichiers, découpés en morceaux de 3 Mio. C'est ce découpage qui permet d'envoyer une vidéo malgré la limite de 6 Mo par requête des fonctions.
+- **Cache.** Le CDN garde le flux 5 minutes et le vide dès qu'une publication change. Les fichiers sont immuables.
+- **Mot de passe.** Il est lu dans la variable d'environnement `ADMIN_PASSWORD` (8 caractères au moins, portée « Functions »). Pour le changer :
+  1. Netlify → *Project configuration* → *Environment variables* ;
+  2. modifier `ADMIN_PASSWORD` ;
+  3. redéployer.
+
+  Le changement déconnecte tous les téléphones. Une session dure 30 jours.
+- **En local.** `ADMIN_PASSWORD=… npm run dev` : le module `@netlify/vite-plugin` émule les fonctions et Blobs (données dans `.netlify/`). L'émulateur abîme les envois binaires ; le navigateur le détecte (erreur `chunk-size`) et renvoie alors les morceaux en base64. `npm run preview` ne sert pas les fonctions.
 
 ## Commandes
 
@@ -99,6 +143,7 @@ Sur ce projet, la variable d'environnement `NOINDEX=1` ajoute une balise `noinde
 - Paiement en ligne Wave et Orange Money, par leurs API marchandes.
 - Suivi de commande et comptes clients.
 - Publication TikTok automatique (Content Posting API). TMTC doit d'abord créer une application développeur TikTok, et TikTok doit l'auditer. Sans cet audit, les vidéos publiées restent privées.
+- Publication automatique sur Facebook et Instagram depuis l'espace publication, via l'API Graph de Meta. Il faut un compte Instagram professionnel relié à la page Facebook, une application Meta et l'accès Business de TMTC.
 
 ## Aperçu
 
