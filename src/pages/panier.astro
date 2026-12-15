@@ -70,6 +70,7 @@ const regions = ['Dakar', 'Thiès', 'Diourbel', 'Fatick', 'Kaffrine', 'Kaolack',
 
 <script>
   import { getCart, subtotal, count, fmt, lineHtml, bindLineControls, onCartChange, clearCart } from '../scripts/cart';
+  import { tagMessage } from '../scripts/source';
 
   const FEE = 2000;
   const WA = '221774258787';
@@ -137,7 +138,7 @@ const regions = ['Dakar', 'Thiès', 'Diourbel', 'Fatick', 'Kaffrine', 'Kaolack',
       `Paiement à la livraison : ${v('payment')}`,
       ...(v('note') ? ['', `Note : ${v('note')}`] : []),
     ];
-    lastLink = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`;
+    lastLink = `https://wa.me/${WA}?text=${encodeURIComponent(tagMessage(lines.join('\n')))}`;
     window.open(lastLink, '_blank', 'noopener');
     $<HTMLAnchorElement>('[data-co-relink]').href = lastLink;
     formWrap.hidden = true;

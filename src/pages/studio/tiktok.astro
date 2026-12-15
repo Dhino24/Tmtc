@@ -1,0 +1,158 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { socials } from '../../data/site';
+const tiktok = socials.find((s) => s.key === 'tiktok')!;
+---
+<!-- Outil interne : non indexé, absent du menu et du plan du site. -->
+<Base title="Studio TikTok" description="Outil interne TMTC : préparer les publications TikTok à partir du catalogue." noindex socialBand={false} waFloat={false}>
+  <section class="page-hero page-hero--slim">
+    <div class="container">
+      <p class="eyebrow">Outil interne · {tiktok.handle}</p>
+      <h1>Studio TikTok</h1>
+      <p>Choisissez un produit : le studio prépare un carrousel de photos, une vidéo verticale de 10 secondes et la légende, aux couleurs TMTC. Il ne reste qu’à publier depuis le téléphone.</p>
+    </div>
+  </section>
+
+  <div class="container studio">
+    <aside class="studio__pick" aria-label="Choix du produit">
+      <h2 class="studio__h"><span>1</span> Le produit</h2>
+      <label class="sr-only" for="studio-q">Rechercher un produit</label>
+      <input id="studio-q" class="input" type="search" placeholder="Rechercher : Khamrah, oud, thiouraye…" data-search autocomplete="off" />
+      <div class="cluster studio__filters" role="group" aria-label="Filtrer">
+        <button type="button" class="chip" data-filter="new" aria-pressed="true">Nouveautés</button>
+        <button type="button" class="chip" data-filter="notes" aria-pressed="false">Avec pyramide</button>
+        <button type="button" class="chip" data-filter="promo" aria-pressed="false">Promos</button>
+        <button type="button" class="chip" data-filter="all" aria-pressed="false">Tout</button>
+      </div>
+      <ul class="studio__list" role="list" data-list><li class="studio__empty">Chargement du catalogue…</li></ul>
+    </aside>
+
+    <div class="studio__work">
+      <p class="studio__status" role="status" aria-live="polite" data-status></p>
+      <p class="studio__current" data-current></p>
+
+      <section class="studio__step" aria-labelledby="st-2">
+        <h2 class="studio__h" id="st-2"><span>2</span> Réglages</h2>
+        <div class="studio__grid2">
+          <div class="field">
+            <label for="studio-hook">Accroche (en haut de la première image)</label>
+            <input id="studio-hook" class="input" type="text" maxlength="60" data-hook />
+            <div class="cluster studio__presets" data-hook-presets></div>
+          </div>
+          <div class="field">
+            <label for="studio-pos">Cadrage de la photo dans l’arche</label>
+            <input id="studio-pos" type="range" min="0" max="100" value="50" data-pos />
+            <div class="cluster" data-photos></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="studio__step" aria-labelledby="st-3">
+        <h2 class="studio__h" id="st-3"><span>3</span> Carrousel photo</h2>
+        <p class="studio__hint">Format 9:16 (1080 × 1920). Dans TikTok : <em>+</em>, puis <em>Photo</em>, et sélectionnez les images dans l’ordre.</p>
+        <div class="studio__slides">
+          <canvas width="1080" height="1920" data-slide aria-label="Image 1 : couverture"></canvas>
+          <canvas width="1080" height="1920" data-slide aria-label="Image 2 : pyramide olfactive"></canvas>
+          <canvas width="1080" height="1920" data-slide aria-label="Image 3 : commander"></canvas>
+        </div>
+        <div class="cluster">
+          <button type="button" class="btn btn--primary" data-share-slides><Icon name="tiktok" /> Partager sur TikTok</button>
+          <button type="button" class="btn btn--ghost" data-dl-slides>Télécharger les images</button>
+        </div>
+      </section>
+
+      <section class="studio__step" aria-labelledby="st-4">
+        <h2 class="studio__h" id="st-4"><span>4</span> Vidéo de 10 secondes</h2>
+        <p class="studio__hint">Aperçu animé ci-dessous. La vidéo est muette : ajoutez un son tendance dans TikTok au moment de publier.</p>
+        <div class="studio__video">
+          <canvas width="1080" height="1920" data-vcanvas aria-label="Aperçu animé de la vidéo"></canvas>
+          <video data-video controls playsinline muted hidden></video>
+        </div>
+        <div class="studio__rec" aria-hidden="true"><i data-rec-progress></i></div>
+        <div class="cluster">
+          <button type="button" class="btn btn--gold" data-record><Icon name="sparkle" /> Créer la vidéo</button>
+          <span class="cluster" data-video-actions hidden>
+            <button type="button" class="btn btn--primary" data-share-video><Icon name="tiktok" /> Partager sur TikTok</button>
+            <button type="button" class="btn btn--ghost" data-dl-video>Télécharger la vidéo</button>
+          </span>
+        </div>
+      </section>
+
+      <section class="studio__step" aria-labelledby="st-5">
+        <h2 class="studio__h" id="st-5"><span>5</span> Légende</h2>
+        <p class="studio__hint">Les liens ne sont pas cliquables dans une légende TikTok : le numéro WhatsApp y figure. Vous pouvez modifier le texte.</p>
+        <label class="sr-only" for="studio-cap">Légende</label>
+        <textarea id="studio-cap" class="textarea studio__caption" rows="9" data-caption></textarea>
+        <div class="cluster">
+          <button type="button" class="btn btn--primary" data-copy-caption><Icon name="link" /> Copier la légende</button>
+          <a class="btn btn--ghost" href="https://www.tiktok.com/upload" target="_blank" rel="noopener">Publier depuis un ordinateur</a>
+        </div>
+      </section>
+
+      <aside class="studio__tips">
+        <h2>Pour que la vidéo amène des commandes</h2>
+        <ul>
+          <li>Mettez dans la bio TikTok l’adresse <code>https://tmtc.sn/?utm_source=tiktok</code> : les commandes WhatsApp passées après ce lien sont marquées « Vu sur TikTok ».</li>
+          <li>Les textes des visuels restent hors des zones couvertes par les boutons et la légende de TikTok.</li>
+          <li>Le carrousel photo convient aux nouveautés ; la vidéo, aux parfums phares.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/studio';
+</script>
+
+<style>
+  .page-hero--slim { padding-block: clamp(32px, 5vw, 56px); }
+  .studio [hidden] { display: none !important; }
+  .studio { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); padding-block: 40px 88px; align-items: start; }
+  .studio__pick { position: sticky; top: 24px; display: grid; gap: 14px; }
+  .studio__h { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; margin: 0 0 14px; }
+  .studio__h span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-700); font-family: var(--font-body); font-size: 0.85rem; }
+  .studio__filters { --gap: 8px; }
+  .studio__filters .chip { padding: 7px 12px; font-size: 0.72rem; }
+  .studio__list { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow: auto; border: 1px solid var(--line); background: var(--white); border-radius: var(--radius); }
+  .studio__list :global(.studio__item) { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; color: var(--ink); cursor: pointer; }
+  .studio__list :global(.studio__item:hover) { background: var(--sand); }
+  .studio__list :global(.studio__item[aria-pressed='true']) { background: var(--noir); color: #f6f2ec; }
+  .studio__list :global(.studio__item img) { width: 52px; height: 52px; object-fit: cover; border-radius: var(--radius-sm); background: var(--noir-2); }
+  .studio__list :global(.studio__item b) { display: block; font-weight: 500; font-size: 0.86rem; line-height: 1.25; }
+  .studio__list :global(.studio__item small) { color: var(--muted); font-size: 0.74rem; }
+  .studio__list :global(.studio__item[aria-pressed='true'] small) { color: var(--gold-300); }
+  .studio__list :global(.studio__empty) { padding: 16px; color: var(--muted); font-size: 0.88rem; }
+  .studio__status { min-height: 1.6em; margin: 0 0 6px; color: var(--gold-700); font-size: 0.9rem; }
+  .studio__current { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0; }
+  .studio__step { border-top: 1px solid var(--line); padding-top: 28px; margin-top: 28px; display: grid; gap: 16px; }
+  .studio__step .studio__h { margin: 0; }
+  .studio__hint { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .studio__hint em { font-style: normal; font-weight: 500; color: var(--ink); }
+  .studio__grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .studio__presets { --gap: 6px; margin-top: 6px; }
+  .studio__presets :global(.chip), [data-photos] :global(.chip) { padding: 6px 10px; font-size: 0.72rem; }
+  input[type='range'] { width: 100%; accent-color: var(--gold); margin: 14px 0 8px; }
+  .studio__slides { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 6px; }
+  .studio__slides canvas, .studio__video canvas, .studio__video video { width: 220px; height: auto; aspect-ratio: 9 / 16; flex: none; border-radius: var(--radius-lg); background: var(--noir); box-shadow: var(--shadow); }
+  .studio__slides canvas[hidden] { display: none; }
+  .studio__video { display: flex; gap: 16px; flex-wrap: wrap; }
+  .studio__video video { width: 220px; }
+  .studio__rec { height: 2px; background: var(--line); max-width: 456px; overflow: hidden; }
+  .studio__rec i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
+  .studio__caption { font-family: var(--font-body); font-size: 0.92rem; line-height: 1.55; }
+  .studio__tips { margin-top: 36px; padding: 24px 28px; background: var(--white); border: 1px solid var(--gold-300); border-radius: var(--radius-lg); }
+  .studio__tips h2 { font-size: 1.3rem; margin: 0 0 10px; }
+  .studio__tips ul { margin: 0; padding-left: 1.1em; color: var(--ink-2); display: grid; gap: 6px; font-size: 0.92rem; }
+  .studio__tips code { font-size: 0.85em; background: var(--sand); padding: 1px 6px; border-radius: 2px; word-break: break-all; }
+  @media (max-width: 900px) {
+    .studio { grid-template-columns: minmax(0, 1fr); }
+    .studio__pick { position: static; }
+    .studio__list { max-height: 300px; }
+    .studio__grid2 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .studio__slides canvas, .studio__video canvas, .studio__video video { width: 62vw; }
+  }
+</style>

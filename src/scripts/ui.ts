@@ -1,4 +1,17 @@
 // Menu mobile, partage et chargement différé des intégrations sociales (les animations sont dans motion.ts).
+import { site } from '../data/site';
+import { rememberSource, tagMessage } from './source';
+
+// Provenance (lien de bio TikTok…) : retenue, puis signalée dans les messages WhatsApp adressés à la boutique.
+rememberSource();
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>(`a[href^="https://wa.me/${site.whatsapp.number}"]`);
+  if (!a) return;
+  const [base] = a.href.split('?');
+  const text = new URL(a.href).searchParams.get('text') || '';
+  const tagged = tagMessage(text);
+  if (tagged !== text) a.href = `${base}?text=${encodeURIComponent(tagged)}`;
+}, true);
 const menu = document.querySelector<HTMLElement>('[data-menu]');
 const opener = document.querySelector<HTMLElement>('[data-menu-open]');
 function setMenu(open: boolean) {

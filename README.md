@@ -38,6 +38,27 @@ Direction « maison de parfum » : noir, or champagne et bordeaux du logo, sur f
 - **Bandeaux sombres :** la classe `section--noir` (ou `on-noir`) inverse les couleurs du texte pour tous les composants qu'elle contient.
 - **Mouvement (`src/scripts/motion.ts`) :** apparitions en cascade au défilement, parallaxe des photos, en-tête qui s'efface en descendant et revient en remontant, barre de lecture dorée, compteurs animés, arches du hero qui font défiler trois parfums chacune, carrousels produits automatiques (flèches, barre de progression, bouton pause), bandeaux défilants accélérés par le défilement, loupe sur la photo des fiches et transition de page où la photo du produit glisse jusqu'à sa fiche. Tout est coupé si le visiteur a activé « réduire les animations » sur son téléphone ou son ordinateur, et le contenu reste visible sans JavaScript.
 
+## Studio TikTok
+
+`/studio/tiktok/` est une page interne. Elle porte `noindex` et aucun menu n'y mène : l'équipe la garde en favori sur son téléphone. Elle prépare une publication TikTok à partir de n'importe quel produit du catalogue, sans logiciel de montage.
+
+1. **Choisir un produit :** recherche, ou filtres « Nouveautés », « Avec pyramide », « Promos » et « Tout ». L'adresse `/studio/tiktok/?p=<slug>` ouvre directement un produit.
+2. **Régler :** phrase d'accroche (modèles proposés ou texte libre), cadrage de la photo et choix de la photo quand le produit en a plusieurs.
+3. **Carrousel photo :** deux ou trois images 1080 × 1920.
+   - Couverture : accroche, flacon en arche, nom et prix.
+   - Pyramide olfactive : seulement si la fiche contient des notes.
+   - Appel à commander : prix, numéro WhatsApp, livraison et paiement.
+4. **Vidéo de 10 s :** les mêmes écrans, animés. Elle est enregistrée dans le navigateur, en MP4 quand le téléphone le permet, sinon en WebM. Elle est muette : on ajoute un son tendance dans TikTok.
+5. **Légende :** texte prêt à coller, avec le prix, le numéro WhatsApp et des hashtags. Ces hashtags combinent des tags fixes, la marque et les notes principales.
+
+Sur téléphone, le bouton « Partager sur TikTok » copie la légende, puis ouvre le menu de partage avec les fichiers : il suffit de choisir TikTok. Sur ordinateur, les fichiers sont téléchargés.
+
+Fonctionnement :
+
+- **Images.** Elles transitent par `/media/*`, un relais Netlify vers `https://tmtc.sn/wp-content/uploads/*`. Il est généré par `scripts/write-redirects.mjs`. Sans ce relais, le navigateur refuserait d'exporter un canevas qui contient des photos d'un autre domaine.
+- **Données.** `src/pages/data/studio.json.ts` produit `/data/studio.json` au build : nom, prix, photos, notes et marque de chaque produit.
+- **Provenance des visiteurs.** Le lien à mettre dans la bio TikTok est `https://tmtc.sn/?utm_source=tiktok`. Un visiteur arrivé par ce lien est mémorisé 30 jours (`src/scripts/source.ts`). Ses commandes et messages WhatsApp se terminent alors par « (Vu sur TikTok) ». La même chose fonctionne avec `instagram` et `facebook`.
+
 ## Commandes
 
 ```bash
@@ -77,6 +98,7 @@ Sur ce projet, la variable d'environnement `NOINDEX=1` ajoute une balise `noinde
 - Commande enregistrée directement dans WooCommerce, via l'API Store `cart` et `checkout`. Il faudra autoriser le domaine du nouveau site dans WordPress (en-têtes CORS) et gérer le nonce de l'API Store.
 - Paiement en ligne Wave et Orange Money, par leurs API marchandes.
 - Suivi de commande et comptes clients.
+- Publication TikTok automatique (Content Posting API). TMTC doit d'abord créer une application développeur TikTok, et TikTok doit l'auditer. Sans cet audit, les vidéos publiées restent privées.
 
 ## Aperçu
 

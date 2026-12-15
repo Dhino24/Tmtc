@@ -31,7 +31,11 @@ for (const c of cats) {
 }
 rules.push(['/product-category/*', '/boutique/']);
 
+// Relais des photos produits (même origine que le site) pour le studio TikTok : voir src/lib/media.ts.
+const uploads = catalog.products.flatMap((p) => p.images.map((i) => i.src)).find((u) => /\/wp-content\/uploads\//.test(u));
+const proxy = uploads ? [`${'/media/*'.padEnd(58)} ${(uploads.match(/^https:\/\/[^/]+\/wp-content\/uploads\//)[0] + ':splat').padEnd(36)} 200`] : [];
+
 const seen = new Set();
 const out = rules.filter(([from]) => !seen.has(from) && seen.add(from)).map(([from, to]) => `${from.padEnd(58)} ${to.padEnd(36)} 301`);
-await writeFile(new URL('../dist/_redirects', import.meta.url), out.join('\n') + '\n');
-console.log(`dist/_redirects : ${out.length} redirections`);
+await writeFile(new URL('../dist/_redirects', import.meta.url), [...proxy, ...out].join('\n') + '\n');
+console.log(`dist/_redirects : ${out.length} redirections${proxy.length ? ' + relais /media/' : ''}`);
