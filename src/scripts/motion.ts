@@ -372,13 +372,3 @@ document.addEventListener('click', (e) => {
 // En revenant en arrière (cache de page), on remet les noms dans leur état d'origine.
 addEventListener('pageshow', () => document.querySelectorAll<HTMLElement>('.pcard img, .arch img, [data-gallery-main]').forEach((el) => el.style.removeProperty('view-transition-name')));
 
-// Une transition de page interrompue (navigation rapide, retour arrière) rejette ses promesses :
-// on les absorbe pour ne pas polluer la console.
-for (const type of ['pageswap', 'pagereveal']) {
-  addEventListener(type, (e) => {
-    const vt = (e as Event & { viewTransition?: ViewTransition | null }).viewTransition;
-    vt?.ready.catch(() => {});
-    vt?.finished.catch(() => {});
-    vt?.updateCallbackDone.catch(() => {});
-  });
-}
