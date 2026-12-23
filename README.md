@@ -70,7 +70,13 @@ Fonctionnement :
    - date de fin, après laquelle la publication disparaît du site ;
    - lien vers la publication TikTok, Instagram ou Facebook.
 2. **En ligne tout de suite, sans nouveau build.** La publication apparaît sur `/actualites/` et, si « À la une » est coché, sur l'accueil. Si « Bandeau » est coché, elle remplace aussi le message du bandeau du haut de toutes les pages.
-3. **Kit de partage par réseau** (TikTok, Instagram, Facebook, statut WhatsApp) :
+3. **Publier partout.** Une fois les comptes connectés (« Réseaux connectés »), les réseaux cochés dans le formulaire partent dès l'enregistrement :
+   - Facebook : photos ou Reel ;
+   - Instagram : photo, carrousel ou Reel, plus la story ;
+   - TikTok : vidéo en brouillon dans l'application.
+
+   L'écran suit l'avancement réseau par réseau, avec « Voir » et « Réessayer ». Configuration unique (applications Meta et TikTok, clés sur Netlify) : voir [docs/PUBLICATION-AUTOMATIQUE.md](docs/PUBLICATION-AUTOMATIQUE.md).
+4. **Partage à la main**, pour WhatsApp ou un réseau non connecté. Kit par réseau (TikTok, Instagram, Facebook, statut WhatsApp) :
    - visuels encadrés aux couleurs de TMTC, en 1080 × 1920 ou 1080 × 1350, ou photos d'origine ;
    - vidéo d'origine ;
    - légende adaptée au réseau.
@@ -79,21 +85,27 @@ Fonctionnement :
 
 Les photos sont redimensionnées dans le navigateur avant l'envoi (2 048 px au plus).
 
+**Français ou arabe.** Le bouton « عربي / Français » en haut de l'écran bascule toute l'interface, de droite à gauche en arabe ; le choix est retenu sur le téléphone. Les textes publiés (site, visuels, légendes) restent en français. Les traductions sont dans `src/scripts/admin-i18n.ts`.
+
 ### Fonctionnement
 
 - **Fonctions Netlify** (`netlify/functions/`) :
 
   | Adresse | Rôle |
   | --- | --- |
-  | `/api/admin/*` | connexion, publications, envoi des fichiers ; jeton requis |
+  | `/api/admin/*` | connexion, publications, envoi des fichiers, comptes connectés, publication sur les réseaux ; jeton requis |
+  | `/api/social/:net/callback` | retour de Facebook ou de TikTok après la connexion d'un compte |
+  | `publish-cron` (planifiée) | termine les publications en cours toutes les 5 minutes |
   | `/api/feed` | publications visibles |
   | `/api/bandeau` | message du bandeau |
   | `/medias/:id` | photos et vidéos, avec prise en charge des requêtes `Range` |
 
-  Le code partagé est dans `netlify/shared/core.mts`.
+  Le code partagé est dans `netlify/shared/` : `core.mts` (publications, fichiers, session), `social.mts` (API Meta et TikTok) et `publish.mts` (moteur de publication).
 - **Stockage : Netlify Blobs.**
   - Le magasin `tmtc-posts` contient une entrée JSON par publication.
   - Le magasin `tmtc-media` contient les fichiers, découpés en morceaux de 3 Mio. C'est ce découpage qui permet d'envoyer une vidéo malgré la limite de 6 Mo par requête des fonctions.
+  - Le magasin `tmtc-social` contient les autorisations des comptes TMTC ; elles ne sont jamais renvoyées au navigateur.
+  - Le magasin `tmtc-jobs` contient l'état des envois vers les réseaux.
 - **Cache.** Le CDN garde le flux 5 minutes et le vide dès qu'une publication change. Les fichiers sont immuables.
 - **Mot de passe.** Il est lu dans la variable d'environnement `ADMIN_PASSWORD` (8 caractères au moins, portée « Functions »). Pour le changer :
   1. Netlify → *Project configuration* → *Environment variables* ;

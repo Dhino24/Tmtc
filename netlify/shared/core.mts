@@ -79,6 +79,26 @@ export function issueToken() {
   return `${data}.${sign(data)}`;
 }
 
+/** Petit message signé et daté (paramètre « state » des connexions Facebook et TikTok). */
+export function sealState(payload: Record<string, unknown>, ttlMs = 15 * 60 * 1000) {
+  const data = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + ttlMs })).toString('base64url');
+  return `${data}.${sign(`state:${data}`)}`;
+}
+export function openState(value: string | null): Record<string, any> | null {
+  if (!passwordConfigured() || !value) return null;
+  const [data, sig] = value.split('.');
+  if (!data || !sig) return null;
+  const a = Buffer.from(sig);
+  const b = Buffer.from(sign(`state:${data}`));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    return payload && payload.exp > Date.now() ? payload : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isAuthorized(req: Request) {
   if (!passwordConfigured()) return false;
   const header = req.headers.get('authorization') || '';

@@ -275,12 +275,37 @@ export function drawFramed(ctx: CanvasRenderingContext2D, img: HTMLImageElement,
   spaced(ctx, `tmtc.sn  ·  ${tiktokHandle}`, W / 2, footY, 2);
 }
 
-export async function framedFile(img: HTMLImageElement, post: Post, fmt: Fmt, index: number): Promise<File> {
+/** Photo seule au format du réseau, sur son propre fond flouté : ni texte ni marque (règle de TikTok). */
+export function drawPlain(ctx: CanvasRenderingContext2D, img: HTMLImageElement, fmt: Fmt) {
+  const [W, H] = SIZES[fmt];
+  const sw = img.naturalWidth;
+  const sh = img.naturalHeight;
+  ctx.fillStyle = C.noir;
+  ctx.fillRect(0, 0, W, H);
+  const cover = Math.max(W / sw, H / sh) * 1.1;
+  ctx.save();
+  ctx.filter = 'blur(40px) saturate(1.1)';
+  ctx.globalAlpha = 0.7;
+  ctx.drawImage(img, (W - sw * cover) / 2, (H - sh * cover) / 2, sw * cover, sh * cover);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(18,11,12,0.28)';
+  ctx.fillRect(0, 0, W, H);
+  const s = Math.min((W - 80) / sw, (H - 160) / sh);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.5)';
+  ctx.shadowBlur = 50;
+  ctx.shadowOffsetY = 18;
+  ctx.drawImage(img, (W - sw * s) / 2, (H - sh * s) / 2, sw * s, sh * s);
+  ctx.restore();
+}
+
+export async function framedFile(img: HTMLImageElement, post: Post, fmt: Fmt, index: number, plain = false): Promise<File> {
   const [W, H] = SIZES[fmt];
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
-  drawFramed(canvas.getContext('2d')!, img, post, fmt);
+  if (plain) drawPlain(canvas.getContext('2d')!, img, fmt);
+  else drawFramed(canvas.getContext('2d')!, img, post, fmt);
   const blob = await new Promise<Blob>((ok, ko) => canvas.toBlob((b) => (b ? ok(b) : ko(new Error('Image impossible à générer.'))), 'image/jpeg', 0.9));
   return new File([blob], fileName(post, index, 'image/jpeg', `-${fmt}`), { type: 'image/jpeg' });
 }

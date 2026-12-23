@@ -2,6 +2,7 @@
 // Espace publication : page interne (noindex), protégée par le mot de passe ADMIN_PASSWORD (Netlify).
 import '@fontsource-variable/bodoni-moda/opsz.css';
 import '@fontsource-variable/jost/index.css';
+import '@fontsource-variable/noto-sans-arabic/index.css';
 import '../../styles/global.css';
 import Sprite from '../../components/Sprite.astro';
 import Icon from '../../components/Icon.astro';
@@ -30,25 +31,28 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
     <header class="adm-bar">
       <a class="adm-bar__brand" href="/admin/">
         <img src="/images/logo-tmtc.webp" alt="" width="36" height="36" />
-        <span><strong>TMTC</strong><small>Espace publication</small></span>
+        <span><strong>TMTC</strong><small data-i18n="bar.sub">Espace publication</small></span>
       </a>
-      <nav class="adm-bar__nav" data-when-auth hidden>
-        <a href="/actualites/" target="_blank" rel="noopener">Voir le site</a>
-        <button type="button" class="linkbtn" data-logout>Déconnexion</button>
-      </nav>
+      <div class="adm-bar__end">
+        <nav class="adm-bar__nav" data-when-auth hidden>
+          <a class="adm-bar__site" href="/actualites/" target="_blank" rel="noopener" data-i18n="bar.site">Voir le site</a>
+          <button type="button" class="linkbtn" data-logout data-i18n="bar.logout">Déconnexion</button>
+        </nav>
+        <button type="button" class="adm-lang" data-lang-toggle lang="ar" aria-label="Afficher en arabe" data-i18n="lang.switch" data-i18n-aria="lang.aria">عربي</button>
+      </div>
     </header>
 
     <main class="adm-main">
       <!-- Connexion -->
       <section class="adm-login" data-view="login">
         <form class="adm-card" data-login>
-          <h1>Espace publication</h1>
-          <p>Publiez nouveautés, promotions et vidéos sur le site, puis partagez-les sur TikTok, Instagram, Facebook et WhatsApp en quelques secondes.</p>
+          <h1 data-i18n="login.title">Espace publication</h1>
+          <p data-i18n="login.intro">Publiez nouveautés, promotions et vidéos sur le site, puis envoyez-les sur Facebook, Instagram et TikTok d’un seul geste.</p>
           <div class="field">
-            <label for="adm-pw">Mot de passe</label>
+            <label for="adm-pw" data-i18n="login.password">Mot de passe</label>
             <input class="input" id="adm-pw" name="password" type="password" autocomplete="current-password" required />
           </div>
-          <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
+          <button class="btn btn--primary btn--block" type="submit" data-i18n="login.submit">Se connecter</button>
           <p class="form-error" role="alert" data-login-error hidden></p>
         </form>
       </section>
@@ -58,100 +62,111 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
         <div class="adm-home">
           <button type="button" class="adm-new" data-new>
             <span class="adm-new__plus"><Icon name="plus" size={26} /></span>
-            <span><strong>Nouvelle publication</strong><small>Photo, vidéo, promotion ou annonce</small></span>
+            <span><strong data-i18n="home.new">Nouvelle publication</strong><small data-i18n="home.newSub">Photo, vidéo, promotion ou annonce</small></span>
+          </button>
+          <button type="button" class="adm-tool adm-social" data-open-social>
+            <span class="adm-social__icons"><span class="ico ico--facebook"><Icon name="facebook" size={15} /></span><span class="ico ico--instagram"><Icon name="instagram" size={15} /></span><span class="ico ico--tiktok"><Icon name="tiktok" size={15} /></span></span>
+            <span><strong data-i18n="home.social">Réseaux connectés</strong><small data-social-summary>Facebook, Instagram et TikTok</small></span>
           </button>
           <a class="adm-tool" href="/studio/tiktok/">
             <Icon name="tiktok" size={20} />
-            <span><strong>Visuel produit</strong><small>Studio TikTok : carrousel et vidéo d’un parfum</small></span>
+            <span><strong data-i18n="home.studio">Visuel produit</strong><small data-i18n="home.studioSub">Studio TikTok : carrousel et vidéo d’un parfum</small></span>
           </a>
         </div>
-        <h2 class="adm-h2">Vos publications</h2>
-        <p class="adm-empty" data-empty hidden>Aucune publication pour l’instant. Commencez par « Nouvelle publication » : elle apparaîtra sur le site, puis vous la partagerez sur vos réseaux.</p>
+        <h2 class="adm-h2" data-i18n="list.title">Vos publications</h2>
+        <p class="adm-empty" data-empty hidden data-i18n="list.empty">Aucune publication pour l’instant.</p>
         <ul class="adm-posts" role="list" data-posts></ul>
       </section>
 
       <!-- Formulaire -->
       <section data-view="edit" hidden>
-        <button type="button" class="adm-back" data-back>← Retour</button>
+        <button type="button" class="adm-back" data-back data-i18n="edit.back">← Retour</button>
         <h1 class="adm-h1" data-edit-title>Nouvelle publication</h1>
         <form class="adm-form" data-form novalidate>
           <fieldset class="adm-step">
-            <legend><span>1</span> Type</legend>
+            <legend><span>1</span> <b data-i18n="form.type">Type</b></legend>
             <div class="adm-kinds">
               {kinds.map(([k, v]) => (
-                <button type="button" class="chip" data-kind={k} aria-pressed={k === 'nouveaute' ? 'true' : 'false'}>{v.emoji} {v.label}</button>
+                <button type="button" class="chip" data-kind={k} aria-pressed={k === 'nouveaute' ? 'true' : 'false'}>{v.emoji} <b data-i18n={`kind.${k}`}>{v.label}</b></button>
               ))}
             </div>
           </fieldset>
 
           <fieldset class="adm-step">
-            <legend><span>2</span> Photos et vidéo <small data-files-count></small></legend>
+            <legend><span>2</span> <b data-i18n="form.media">Photos et vidéo</b> <small data-files-count></small></legend>
             <label class="adm-drop">
               <input type="file" accept="image/*,video/*" multiple data-files class="sr-only" />
               <Icon name="plus" size={24} />
-              <strong>Ajouter des photos ou une vidéo</strong>
-              <small>Depuis la galerie ou l’appareil photo · 10 fichiers au plus · la 1re sert de couverture</small>
+              <strong data-i18n="form.drop">Ajouter des photos ou une vidéo</strong>
+              <small data-i18n="form.dropSub">Depuis la galerie ou l’appareil photo · 10 fichiers au plus · la 1re sert de couverture</small>
             </label>
             <ul class="adm-thumbs" role="list" data-thumbs></ul>
             <details class="adm-more" data-link-box>
-              <summary>La vidéo est déjà sur TikTok, Instagram ou Facebook ?</summary>
+              <summary data-i18n="form.linkQ">La vidéo est déjà sur TikTok, Instagram ou Facebook ?</summary>
               <div class="field">
-                <label for="adm-link">Lien de la publication</label>
+                <label for="adm-link" data-i18n="form.link">Lien de la publication</label>
                 <input class="input" id="adm-link" name="link" type="url" inputmode="url" placeholder="https://www.tiktok.com/@tmtc010/video/…" />
-                <small class="adm-help">Le site affichera un bouton « Voir la vidéo » vers ce lien.</small>
+                <small class="adm-help" data-i18n="form.linkHelp">Le site affichera un bouton « Voir la vidéo » vers ce lien.</small>
               </div>
             </details>
           </fieldset>
 
           <fieldset class="adm-step">
-            <legend><span>3</span> Texte</legend>
+            <legend><span>3</span> <b data-i18n="form.text">Texte</b></legend>
+            <p class="adm-help only-ar" data-i18n="form.contentLang"></p>
             <div class="field">
-              <label for="adm-title">Titre *</label>
-              <input class="input" id="adm-title" name="title" maxlength="110" required autocomplete="off" />
+              <label for="adm-title" data-i18n="form.title">Titre *</label>
+              <input class="input" id="adm-title" name="title" maxlength="110" required autocomplete="off" dir="auto" />
             </div>
             <div class="field">
-              <label for="adm-text">Message</label>
-              <textarea class="textarea" id="adm-text" name="text" rows="4" maxlength="2200" placeholder="Détails, notes, conditions de l’offre…"></textarea>
+              <label for="adm-text" data-i18n="form.message">Message</label>
+              <textarea class="textarea" id="adm-text" name="text" rows="4" maxlength="2200" placeholder="Détails, notes, conditions de l’offre…" data-i18n-ph="form.messagePh" dir="auto"></textarea>
             </div>
           </fieldset>
 
           <fieldset class="adm-step">
-            <legend><span>4</span> Produits concernés <small>facultatif</small></legend>
+            <legend><span>4</span> <b data-i18n="form.products">Produits concernés</b> <small data-i18n="form.optional">facultatif</small></legend>
             <div class="field adm-search">
-              <label for="adm-psearch" class="sr-only">Rechercher un produit</label>
-              <input class="input" id="adm-psearch" type="search" placeholder="Rechercher : Khamrah, Lattafa, thiouraye…" autocomplete="off" data-product-search />
+              <label for="adm-psearch" class="sr-only" data-i18n="form.search">Rechercher un produit</label>
+              <input class="input" id="adm-psearch" type="search" placeholder="Rechercher : Khamrah, Lattafa, thiouraye…" data-i18n-ph="form.searchPh" autocomplete="off" data-product-search />
               <ul class="adm-results" role="list" data-product-results></ul>
             </div>
             <ul class="adm-linked" role="list" data-linked></ul>
           </fieldset>
 
           <fieldset class="adm-step" data-promo-box>
-            <legend><span>5</span> Offre et durée <small>facultatif</small></legend>
+            <legend><span>5</span> <b data-i18n="form.offer">Offre et durée</b> <small data-i18n="form.optional">facultatif</small></legend>
             <div class="field">
-              <label for="adm-badge">Étiquette sur le visuel</label>
-              <input class="input" id="adm-badge" name="badge" maxlength="28" placeholder="Ex. : -20 %" autocomplete="off" />
+              <label for="adm-badge" data-i18n="form.badge">Étiquette sur le visuel</label>
+              <input class="input" id="adm-badge" name="badge" dir="auto" maxlength="28" placeholder="Ex. : -20 %" data-i18n-ph="form.badgePh" autocomplete="off" />
               <div class="adm-suggest">
-                {badges.map((b) => <button type="button" class="chip" data-badge-suggest>{b}</button>)}
+                {badges.map((b) => <button type="button" class="chip" data-badge-suggest dir="ltr" lang="fr">{b}</button>)}
               </div>
             </div>
             <div class="field">
-              <label for="adm-until">Visible jusqu’au</label>
+              <label for="adm-until" data-i18n="form.until">Visible jusqu’au</label>
               <input class="input" id="adm-until" name="until" type="date" data-until-min />
-              <small class="adm-help">La publication disparaît du site après cette date. Laissez vide pour la garder.</small>
+              <small class="adm-help" data-i18n="form.untilHelp">La publication disparaît du site après cette date. Laissez vide pour la garder.</small>
             </div>
           </fieldset>
 
           <fieldset class="adm-step">
-            <legend><span>6</span> Sur le site</legend>
-            <label class="switch"><input type="checkbox" name="visible" checked /><span>Visible sur le site <small>page Actualités</small></span></label>
-            <label class="switch"><input type="checkbox" name="home" checked /><span>À la une sur l’accueil</span></label>
-            <label class="switch"><input type="checkbox" name="banner" /><span>Bandeau en haut de toutes les pages <small>idéal pour une promotion</small></span></label>
+            <legend><span>6</span> <b data-i18n="form.site">Sur le site</b></legend>
+            <label class="switch"><input type="checkbox" name="visible" checked /><span><b data-i18n="form.visible">Visible sur le site</b> <small data-i18n="form.visibleSub">page Actualités</small></span></label>
+            <label class="switch"><input type="checkbox" name="home" checked /><span data-i18n="form.home">À la une sur l’accueil</span></label>
+            <label class="switch"><input type="checkbox" name="banner" /><span><b data-i18n="form.banner">Bandeau en haut de toutes les pages</b> <small data-i18n="form.bannerSub">idéal pour une promotion</small></span></label>
+          </fieldset>
+
+          <fieldset class="adm-step adm-step--nets" data-auto-step>
+            <legend><span>7</span> <b data-i18n="form.nets">Réseaux sociaux</b></legend>
+            <div class="adm-kinds" data-form-nets></div>
+            <small class="adm-help" data-i18n="form.netsHelp">Envoyés automatiquement dès la mise en ligne.</small>
           </fieldset>
 
           <p class="form-error" role="alert" data-form-error hidden></p>
           <div class="adm-progress" data-progress hidden>
             <div class="adm-progress__track"><div class="adm-progress__bar" data-progress-bar></div></div>
-            <p data-progress-label>Envoi…</p>
+            <p data-progress-label data-i18n="form.sending">Envoi…</p>
           </div>
           <div class="adm-submit">
             <button class="btn btn--gold btn--block" type="submit" data-submit><span data-submit-label>Publier</span></button>
@@ -161,13 +176,23 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
 
       <!-- Partage -->
       <section data-view="share" hidden>
-        <button type="button" class="adm-back" data-back>← Mes publications</button>
+        <button type="button" class="adm-back" data-back data-i18n="share.back">← Mes publications</button>
         <p class="adm-status" data-share-status></p>
-        <h1 class="adm-h1" data-share-title></h1>
-        <p class="adm-lead">Partagez maintenant sur vos réseaux : chaque bouton ouvre l’application avec les bons formats, et le texte est copié automatiquement. Cochez « Publié » pour garder la trace.</p>
-        <label class="switch adm-frame" data-frame-box><input type="checkbox" data-frame checked /><span>Cadre TMTC sur les photos <small>titre, prix et WhatsApp sur l’image</small></span></label>
+        <h1 class="adm-h1" data-share-title dir="auto"></h1>
+        <section class="auto" data-auto hidden></section>
+        <h2 class="adm-h2" data-i18n="share.manual">Partager à la main</h2>
+        <p class="adm-lead" data-i18n="share.lead">Pour WhatsApp, ou un réseau non connecté.</p>
+        <label class="switch adm-frame" data-frame-box><input type="checkbox" data-frame checked /><span><b data-i18n="share.frame">Cadre TMTC sur les photos</b> <small data-i18n="share.frameSub">titre, prix et WhatsApp sur l’image</small></span></label>
         <div class="adm-nets" data-nets></div>
-        <button type="button" class="btn btn--ghost btn--block adm-again" data-new>Nouvelle publication</button>
+        <button type="button" class="btn btn--ghost btn--block adm-again" data-new data-i18n="share.again">Nouvelle publication</button>
+      </section>
+
+      <!-- Réseaux connectés -->
+      <section data-view="social" hidden>
+        <button type="button" class="adm-back" data-back data-i18n="social.back">← Mes publications</button>
+        <h1 class="adm-h1" data-i18n="social.title">Réseaux connectés</h1>
+        <p class="adm-lead" data-i18n="social.lead">Connectez une seule fois les comptes de TMTC.</p>
+        <div class="adm-accounts" data-accounts></div>
       </section>
     </main>
 
@@ -180,7 +205,16 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
 </html>
 
 <style is:global>
-  .adm { background: #f6f1ea; min-height: 100vh; }
+  .adm {
+    background: #f6f1ea; min-height: 100vh;
+    /* Les lettres arabes viennent de Noto Sans Arabic (les polices du site n'en ont pas). */
+    --font-body: 'Jost Variable', 'Noto Sans Arabic Variable', 'Avenir Next', system-ui, sans-serif;
+    --font-display: 'Bodoni Moda Variable', 'Noto Sans Arabic Variable', 'Bodoni 72', Didot, serif;
+  }
+  html[lang='ar'] .adm { line-height: 1.6; }
+  html[lang='ar'] .adm .post__kind, html[lang='ar'] .adm-bar__brand small { letter-spacing: 0; }
+  html:not([lang='ar']) .only-ar { display: none; }
+  .adm b { font-weight: inherit; }
   .adm .linkbtn { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 0.82rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .adm .linkbtn--danger { color: var(--red-700); }
   .adm .linkbtn[disabled] { opacity: 0.5; }
@@ -190,8 +224,13 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
   .adm-bar__brand img { border-radius: 50%; }
   .adm-bar__brand strong { display: block; font-family: var(--font-display); letter-spacing: 0.22em; font-weight: 500; color: var(--gold-300); }
   .adm-bar__brand small { display: block; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: #b3a396; }
-  .adm-bar__nav { display: flex; align-items: center; gap: 14px; font-size: 0.82rem; }
-  .adm-bar__nav a, .adm-bar__nav .linkbtn { color: #e9dfd2; }
+  .adm-bar__end { display: flex; align-items: center; gap: 12px; }
+  .adm-bar__nav { display: flex; align-items: center; gap: 12px; font-size: 0.82rem; }
+  .adm-lang { flex: none; border: 1px solid rgba(214, 180, 120, 0.6); background: transparent; color: var(--gold-300); border-radius: 999px; padding: 6px 13px; min-height: 36px; font: inherit; font-family: 'Noto Sans Arabic Variable', var(--font-body); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .adm-lang:hover, .adm-lang:focus-visible { background: rgba(214, 180, 120, 0.14); }
+  .adm-bar__nav a, .adm-bar__nav .linkbtn { color: #e9dfd2; white-space: nowrap; }
+  .adm-bar__brand small { white-space: nowrap; }
+  @media (max-width: 479px) { .adm-bar__site { display: none; } }
   .adm-bar__nav[hidden] { display: none; }
 
   .adm-main { max-width: 760px; margin: 0 auto; padding: 22px 16px 80px; }
@@ -209,12 +248,18 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
 
   /* Accueil de l'admin */
   .adm-home { display: grid; gap: 12px; }
-  .adm-new, .adm-tool { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; border-radius: 14px; padding: 18px; cursor: pointer; font: inherit; }
+  .adm-new, .adm-tool { display: flex; align-items: center; gap: 16px; width: 100%; text-align: start; border-radius: 14px; padding: 18px; cursor: pointer; font: inherit; }
   .adm-new { background: var(--noir); color: #f3ede4; border: 0; box-shadow: 0 18px 36px -22px rgba(18, 11, 12, 0.7); }
   .adm-new__plus { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--gold); color: var(--noir); flex: none; }
   .adm-new strong, .adm-tool strong { display: block; font-size: 1.08rem; }
   .adm-new small, .adm-tool small { display: block; opacity: 0.75; font-size: 0.82rem; margin-top: 2px; }
   .adm-tool { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .adm-social__icons { display: flex; flex: none; }
+  .adm-social__icons .ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; border: 2px solid #fff; margin-inline-start: -8px; }
+  .adm-social__icons .ico:first-child { margin-inline-start: 0; }
+  .ico--facebook { background: #1877f2; }
+  .ico--instagram { background: linear-gradient(45deg, #f09433, #dc2743 55%, #bc1888); }
+  .ico--tiktok { background: var(--noir); }
   .adm-empty { background: #fff; border: 1px dashed var(--gold); border-radius: 12px; padding: 18px; color: var(--ink-2); }
 
   .adm-posts { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
@@ -229,6 +274,7 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
   .pill { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
   .pill--on { background: #e3f3e8; color: #17703a; }
   .pill--off { background: #efe9e2; color: #7a6c62; }
+  .pill--run { background: #f6ead2; color: #8a6420; }
   .post__title { font-family: var(--font-display); font-weight: 500; font-size: 1.08rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
   .post__meta, .post__nets { margin: 4px 0 0; font-size: 0.78rem; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .post__net { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--noir); color: #fff; }
@@ -240,7 +286,7 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
   .adm-step legend { float: left; width: 100%; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1rem; margin: 0; padding: 0; }
   .adm-step legend + * { clear: both; }
   .adm-step legend span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--noir); color: var(--gold-300); font-size: 0.78rem; }
-  .adm-step legend small { font-weight: 400; color: var(--muted); font-size: 0.78rem; margin-left: auto; }
+  .adm-step legend small { font-weight: 400; color: var(--muted); font-size: 0.78rem; margin-inline-start: auto; }
   .adm-step.is-highlight { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 149, 90, 0.15); }
   .adm-kinds, .adm-suggest { display: flex; flex-wrap: wrap; gap: 8px; }
   .adm-kinds .chip { font-size: 0.86rem; padding: 10px 14px; }
@@ -266,7 +312,7 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
 
   .adm-search { position: relative; }
   .adm-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
-  .adm-results button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .adm-results button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-align: start; font: inherit; cursor: pointer; }
   .adm-results button:hover { border-color: var(--gold); }
   .adm-results img, .linked img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #eee; flex: none; }
   .adm-results span, .linked span { flex: 1; min-width: 0; }
@@ -291,7 +337,7 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
   .adm-progress__bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--gold-300)); transition: width 0.3s; }
   .adm-progress p { margin: 0; font-size: 0.82rem; color: var(--ink-2); }
   .adm-submit { position: sticky; bottom: 0; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, #f6f1ea 30%); }
-  .adm-submit .btn { min-height: 56px; font-size: 0.86rem; }
+  .adm-submit .btn { min-height: 56px; font-size: 0.86rem; letter-spacing: 0.06em; }
 
   /* Partage */
   .adm-status { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #e3f3e8; color: #17703a; font-size: 0.86rem; }
@@ -306,7 +352,7 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
   .net--instagram .net__icon { background: linear-gradient(45deg, #f09433, #dc2743 55%, #bc1888); }
   .net--facebook .net__icon { background: #1877f2; }
   .net--whatsapp .net__icon { background: #1faa55; }
-  .net__done { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+  .net__done { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; color: var(--ink-2); cursor: pointer; }
   .net__done input { width: 20px; height: 20px; accent-color: #17703a; }
   .net__previews { display: flex; gap: 8px; overflow-x: auto; align-items: center; font-size: 0.82rem; color: var(--ink-2); min-height: 40px; }
   .net__state { font-size: 0.78rem; color: var(--ink-2); }
@@ -321,17 +367,70 @@ const badges = ['-10 %', '-20 %', '-30 %', 'Nouveau', 'Stock limité', '1 achet�
   .net__tip { margin: 0; font-size: 0.78rem; color: var(--ink-2); }
   .adm-again { margin-top: 22px; }
 
+  /* Réseaux à cocher dans le formulaire */
+  .chip--net { display: inline-flex; align-items: center; gap: 6px; }
+  .chip--net.is-na { opacity: 0.45; }
+  .adm-connect-hint { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 14px; border: 1.5px dashed var(--gold); border-radius: 12px; background: #fbf8f3; font: inherit; font-size: 0.88rem; color: var(--ink); text-align: start; cursor: pointer; }
+
+  /* Publier partout */
+  .auto { background: #fff; border: 1.5px solid var(--gold); border-radius: 16px; padding: 16px; margin: 4px 0 8px; display: grid; gap: 12px; box-shadow: 0 18px 36px -26px rgba(122, 88, 30, 0.55); }
+  .auto__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .auto__head h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; }
+  .auto__rows { display: grid; gap: 8px; }
+  .auto__row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fbf8f3; }
+  label.auto__row { cursor: pointer; }
+  .auto__row input { width: 22px; height: 22px; margin: 9px 0 0; accent-color: var(--noir); flex: none; }
+  .auto__row.is-na { opacity: 0.55; cursor: default; }
+  .auto__row--done, .auto__row--draft { background: #eef7f1; border-color: #cbe7d5; }
+  .auto__row--error { background: var(--red-50); border-color: #f0c9c6; }
+  .auto__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--noir); color: #fff; flex: none; }
+  .auto__icon--facebook { background: #1877f2; }
+  .auto__icon--instagram, .auto__icon--story { background: linear-gradient(45deg, #f09433, #dc2743 55%, #bc1888); }
+  .auto__name { display: grid; gap: 3px; justify-items: start; font-weight: 600; font-size: 0.95rem; min-width: 0; }
+  .auto__name small { display: flex; align-items: center; gap: 6px; font-weight: 400; font-size: 0.8rem; color: var(--ink-2); }
+  .auto__row--done .auto__name small, .auto__row--draft .auto__name small { color: #17703a; }
+  .auto__err { color: var(--red-700) !important; overflow-wrap: anywhere; }
+  .auto__name .btn { margin-top: 4px; }
+  .auto__prep { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-2); }
+  .auto__go { min-height: 54px; }
+  .auto__note { margin: 0; font-size: 0.78rem; color: var(--ink-2); }
+  .auto__empty { display: grid; justify-items: center; gap: 8px; text-align: center; color: var(--ink-2); }
+  .auto__empty svg { color: var(--gold-700); }
+  .auto__empty p { margin: 0; font-size: 0.9rem; }
+  .spin { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: adm-spin 0.8s linear infinite; flex: none; }
+  @keyframes adm-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+  /* Réseaux connectés */
+  .adm-accounts { display: grid; gap: 14px; }
+  .acc { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+  .acc p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+  .acc__head { display: flex; align-items: center; gap: 12px; }
+  .acc__head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; flex: 1; }
+  .acc__icons { display: flex; }
+  .acc__icons .ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; border: 2px solid #fff; margin-inline-start: -10px; }
+  .acc__icons .ico:first-child { margin-inline-start: 0; }
+  .acc__dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 0.9rem; }
+  .acc__dl dt { color: var(--ink-2); }
+  .acc__dl dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .acc__warn { color: #8a4b00; font-weight: 500; }
+  p.acc__warn { background: #fdf1df; border-radius: 10px; padding: 10px 12px; }
+  .acc__note { background: #fbf8f3; border: 1px dashed var(--gold); border-radius: 10px; padding: 10px 12px; }
+  .acc__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .acc .field { display: grid; gap: 6px; font-size: 0.86rem; }
+
   .adm-toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 60; width: min(92vw, 520px); transform: translate(-50%, 140%); padding: 14px 16px; border-radius: 12px; background: var(--noir); color: #f3ede4; font-size: 0.9rem; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6); opacity: 0; visibility: hidden; transition: transform 0.35s var(--ease, ease), opacity 0.35s, visibility 0s 0.35s; pointer-events: none; }
   .adm-toast.is-on { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform 0.35s var(--ease, ease), opacity 0.35s; }
-  .adm-toast[data-tone='ok'] { border-left: 4px solid #3cc472; }
-  .adm-toast[data-tone='err'] { border-left: 4px solid #e2544f; }
+  .adm-toast[data-tone='ok'] { border-inline-start: 4px solid #3cc472; }
+  .adm-toast[data-tone='err'] { border-inline-start: 4px solid #e2544f; }
   body[data-screen='edit'] .adm-toast { bottom: 96px; }
 
   @media (min-width: 640px) {
-    .adm-home { grid-template-columns: 1.4fr 1fr; }
+    .adm-home { grid-template-columns: 1fr 1fr; }
+    .adm-new { grid-column: 1 / -1; }
     .post { grid-template-columns: 96px 1fr auto; }
     .post__thumb { width: 96px; height: 96px; }
-    .post__actions { grid-column: auto; flex-direction: column; align-items: stretch; border-top: 0; padding-top: 0; border-left: 1px solid var(--line); padding-left: 14px; }
+    .post__actions { grid-column: auto; flex-direction: column; align-items: stretch; border-top: 0; padding-top: 0; border-inline-start: 1px solid var(--line); padding-inline-start: 14px; }
     .pv { height: 190px; }
   }
 </style>

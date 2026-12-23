@@ -5,6 +5,8 @@ import {
   allPosts, checkPassword, cleanPost, deleteMedia, fail, isAuthorized, isId, issueToken, json, media, newId,
   passwordConfigured, posts, purge, type MediaMeta, type Post,
 } from '../shared/core.mts';
+import { NET_KEYS, advance, allJobs, createJob, deleteJob, jobs, retryNet, summary, type Job, type NetKey } from '../shared/publish.mts';
+import { authUrl, disconnect, metaKeys, selectMetaPage, socialStatus, tiktokKeys } from '../shared/social.mts';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -55,6 +57,7 @@ export default async (req: Request, _context: Context) => {
 
     if (method === 'DELETE') {
       await store.delete(id);
+      await deleteJob(id);
       await deleteMedia(previous.media.flatMap((m) => [m.id, m.poster]).filter((m): m is string => !!m));
       await purge(['feed']);
       return json({ ok: true });
@@ -105,6 +108,52 @@ export default async (req: Request, _context: Context) => {
       if (missing.length) return fail(409, `Morceaux manquants : ${missing.join(', ')}.`);
       await store.setJSON(`${id}/meta`, { ...meta, complete: true });
       return json({ id, url: `/medias/${id}` });
+    }
+  }
+
+  /* ----- Réseaux connectés ----- */
+  if (route === 'social') {
+    if (method === 'GET' && !id) return json(await socialStatus());
+    const net = id === 'meta' || id === 'tiktok' ? id : null;
+    if (!net) return fail(404, 'Réseau inconnu.');
+    if (method === 'POST' && extra === 'start') {
+      const ready = net === 'meta' ? metaKeys().id && metaKeys().secret : tiktokKeys().key && tiktokKeys().secret;
+      if (!ready) return json({ error: 'Les clés de l’application ne sont pas encore enregistrées sur Netlify (voir le guide).', code: 'keys_missing' }, 503);
+      return json({ url: authUrl(net, new URL(req.url).origin) });
+    }
+    if (method === 'PUT' && net === 'meta') {
+      const body = await req.json().catch(() => ({}));
+      if (!(await selectMetaPage(String(body?.pageId || '')))) return fail(400, 'Page inconnue.');
+      return json(await socialStatus());
+    }
+    if (method === 'DELETE') {
+      await disconnect(net);
+      return json(await socialStatus());
+    }
+  }
+
+  /* ----- Publication automatique sur les réseaux ----- */
+  if (route === 'publish') {
+    if (method === 'GET' && !id) return json({ jobs: (await allJobs()).map(summary) });
+    if (!isId(id)) return fail(404, 'Publication introuvable.');
+    if (method === 'GET') return json({ job: summary((await jobs().get(id, { type: 'json' })) as Job | null) });
+    if (method === 'DELETE') { await deleteJob(id); return json({ ok: true }); }
+    if (method === 'POST' && !extra) {
+      const post = (await posts().get(id, { type: 'json' })) as Post | null;
+      if (!post) return fail(404, 'Publication introuvable.');
+      const job = await createJob(post, await req.json().catch(() => ({})), new URL(req.url).origin);
+      return json({ job: summary(job) }, 201);
+    }
+    if (method === 'POST' && extra === 'step') {
+      const job = await advance(id, 20000);
+      if (!job) return json({ job: summary((await jobs().get(id, { type: 'json' })) as Job | null), busy: true });
+      return json({ job: summary(job) });
+    }
+    if (method === 'POST' && extra === 'retry') {
+      const body = await req.json().catch(() => ({}));
+      const net = NET_KEYS.includes(body?.net) ? (body.net as NetKey) : null;
+      if (!net) return fail(400, 'Réseau inconnu.');
+      return json({ job: summary(await retryNet(id, net)) });
     }
   }
 
