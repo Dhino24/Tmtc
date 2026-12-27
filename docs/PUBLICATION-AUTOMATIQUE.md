@@ -32,7 +32,7 @@ Prérequis :
    - « Gérer tout sur votre Page » (*Manage everything on your Page*) ;
    - « Instagram API » avec **connexion Facebook** (*API setup with Facebook login*).
 2. **Autorisations.** Dans ces cas d'usage, ajouter :
-   - pour la page : `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `publish_video`, `business_management` ;
+   - pour la page : `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `business_management` (les Reels Facebook n'en demandent pas d'autre) ;
    - pour Instagram : `instagram_basic`, `instagram_content_publish`.
 3. **Adresse de retour.** *Facebook Login for Business* → *Settings* → *Valid OAuth Redirect URIs* :
    - `https://tmtc-refonte.netlify.app/api/social/meta/callback`
