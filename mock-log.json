@@ -1,0 +1,43 @@
+{
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/graph/v27.0/123456789012345",
+      "q": {
+        "fields": "id,name",
+        "access_token": "123456789012345|wrong"
+      },
+      "body": {}
+    },
+    {
+      "method": "GET",
+      "path": "/graph/v27.0/123456789012345",
+      "q": {
+        "fields": "id,name",
+        "access_token": "123456789012345|wrong"
+      },
+      "body": {}
+    },
+    {
+      "method": "GET",
+      "path": "/graph/v27.0/123456789012345",
+      "q": {
+        "fields": "id,name",
+        "access_token": "123456789012345|good-secret"
+      },
+      "body": {}
+    },
+    {
+      "method": "GET",
+      "path": "/graph/v27.0/123456789012345",
+      "q": {
+        "fields": "id,name",
+        "access_token": "123456789012345|good-secret"
+      },
+      "body": {}
+    }
+  ],
+  "errors": [],
+  "uploads": {},
+  "published": []
+}

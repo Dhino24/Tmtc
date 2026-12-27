@@ -97,6 +97,22 @@ export async function graph<T = any>(method: 'GET' | 'POST' | 'DELETE', path: st
   return data as T;
 }
 
+/**
+ * Demande à Meta si l'ID et la clé secrète enregistrés vont ensemble (jeton d'application).
+ * Une clé d'un autre produit (Threads, Instagram) est refusée ici, avant la connexion du compte.
+ * Si Meta ne répond pas, on laisse essayer.
+ */
+export async function checkMetaKeys(): Promise<{ ok: boolean; name?: string }> {
+  const { id, secret } = metaKeys();
+  if (!id || !secret) return { ok: false };
+  try {
+    const app = await graph<{ id: string; name?: string }>('GET', encodeURIComponent(id), { fields: 'id,name', access_token: `${id}|${secret}` });
+    return { ok: String(app.id) === id, name: app.name };
+  } catch (e) {
+    return { ok: e instanceof ApiError && e.retry };
+  }
+}
+
 /* ---------- API TikTok ---------- */
 
 export async function tiktok<T = any>(path: string, body: unknown, token: string): Promise<T> {

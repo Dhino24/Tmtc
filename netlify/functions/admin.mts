@@ -6,9 +6,11 @@ import {
   passwordConfigured, posts, purge, type MediaMeta, type Post,
 } from '../shared/core.mts';
 import { NET_KEYS, advance, allJobs, createJob, deleteJob, jobs, retryNet, summary, type Job, type NetKey } from '../shared/publish.mts';
-import { authUrl, disconnect, metaKeys, selectMetaPage, socialStatus, tiktokKeys } from '../shared/social.mts';
+import { authUrl, checkMetaKeys, disconnect, metaKeys, selectMetaPage, socialStatus, tiktokKeys } from '../shared/social.mts';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const KEYS_INVALID = 'Facebook refuse les clés enregistrées sur Netlify : vérifiez META_APP_ID et META_APP_SECRET (clé principale de l’application, ni Threads ni Instagram), puis redéployez.';
 
 export default async (req: Request, _context: Context) => {
   const parts = new URL(req.url).pathname.replace(/^\/api\/admin\/?/, '').split('/').filter(Boolean);
@@ -119,8 +121,10 @@ export default async (req: Request, _context: Context) => {
     if (method === 'POST' && extra === 'start') {
       const ready = net === 'meta' ? metaKeys().id && metaKeys().secret : tiktokKeys().key && tiktokKeys().secret;
       if (!ready) return json({ error: 'Les clés de l’application ne sont pas encore enregistrées sur Netlify (voir le guide).', code: 'keys_missing' }, 503);
+      if (net === 'meta' && !(await checkMetaKeys()).ok) return json({ error: KEYS_INVALID, code: 'keys_invalid' }, 503);
       return json({ url: authUrl(net, new URL(req.url).origin) });
     }
+    if (method === 'GET' && net === 'meta' && extra === 'check') return json(await checkMetaKeys());
     if (method === 'PUT' && net === 'meta') {
       const body = await req.json().catch(() => ({}));
       if (!(await selectMetaPage(String(body?.pageId || '')))) return fail(400, 'Page inconnue.');
