@@ -100,17 +100,23 @@ export async function graph<T = any>(method: 'GET' | 'POST' | 'DELETE', path: st
 /**
  * Demande à Meta si l'ID et la clé secrète enregistrés vont ensemble (jeton d'application).
  * Une clé d'un autre produit (Threads, Instagram) est refusée ici, avant la connexion du compte.
- * Si Meta ne répond pas, on laisse essayer.
+ * En cas de refus, renvoie de quoi trouver la valeur fautive sans jamais la montrer :
+ * le format de chaque clé et l'erreur de Meta (clé masquée). Si Meta ne répond pas, on laisse essayer.
  */
-export async function checkMetaKeys(): Promise<{ ok: boolean; name?: string }> {
+export async function checkMetaKeys(): Promise<{ ok: boolean; name?: string; idFormat?: boolean; secretFormat?: boolean; meta?: { code?: number; subcode?: number; message?: string } }> {
   const { id, secret } = metaKeys();
-  if (!id || !secret) return { ok: false };
-  try {
-    const app = await graph<{ id: string; name?: string }>('GET', encodeURIComponent(id), { fields: 'id,name', access_token: `${id}|${secret}` });
-    return { ok: String(app.id) === id, name: app.name };
-  } catch (e) {
-    return { ok: e instanceof ApiError && e.retry };
-  }
+  const format = { idFormat: /^\d{8,20}$/.test(id), secretFormat: /^[0-9a-f]{32}$/i.test(secret) };
+  if (!id || !secret) return { ok: false, ...format };
+  const url = new URL(`${hosts().graph}/${GRAPH_VERSION}/${encodeURIComponent(id)}`);
+  url.searchParams.set('fields', 'id,name');
+  url.searchParams.set('access_token', `${id}|${secret}`);
+  let res: Response;
+  try { res = await call(url.toString(), { method: 'GET' }); } catch { return { ok: true }; }
+  const data = await res.json().catch(() => ({}));
+  if (res.ok && String(data?.id) === id) return { ok: true, name: data.name };
+  if (res.status >= 500 || data?.error?.is_transient) return { ok: true };
+  const e = data?.error || {};
+  return { ok: false, ...format, meta: { code: e.code, subcode: e.error_subcode, message: String(e.message || '').split(secret).join('•••') } };
 }
 
 /* ---------- API TikTok ---------- */
