@@ -6,11 +6,12 @@ import {
   passwordConfigured, posts, purge, type MediaMeta, type Post,
 } from '../shared/core.mts';
 import { NET_KEYS, advance, allJobs, createJob, deleteJob, jobs, retryNet, summary, type Job, type NetKey } from '../shared/publish.mts';
-import { authUrl, checkMetaKeys, disconnect, metaKeys, selectMetaPage, socialStatus, tiktokKeys } from '../shared/social.mts';
+import { authUrl, checkMetaKeys, checkTiktokKeys, disconnect, metaKeys, selectMetaPage, socialStatus, tiktokKeys } from '../shared/social.mts';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const KEYS_INVALID = 'Facebook refuse les clés enregistrées sur Netlify : vérifiez META_APP_ID et META_APP_SECRET (clé principale de l’application, ni Threads ni Instagram), puis redéployez.';
+const TIKTOK_KEYS_INVALID = 'TikTok refuse les clés enregistrées sur Netlify : vérifiez TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET (clés du bac à sable, copiées depuis la même application), puis redéployez.';
 
 export default async (req: Request, _context: Context) => {
   const parts = new URL(req.url).pathname.replace(/^\/api\/admin\/?/, '').split('/').filter(Boolean);
@@ -122,9 +123,10 @@ export default async (req: Request, _context: Context) => {
       const ready = net === 'meta' ? metaKeys().id && metaKeys().secret : tiktokKeys().key && tiktokKeys().secret;
       if (!ready) return json({ error: 'Les clés de l’application ne sont pas encore enregistrées sur Netlify (voir le guide).', code: 'keys_missing' }, 503);
       if (net === 'meta' && !(await checkMetaKeys()).ok) return json({ error: KEYS_INVALID, code: 'keys_invalid' }, 503);
+      if (net === 'tiktok' && !(await checkTiktokKeys()).ok) return json({ error: TIKTOK_KEYS_INVALID, code: 'tiktok_keys_invalid' }, 503);
       return json({ url: authUrl(net, new URL(req.url).origin) });
     }
-    if (method === 'GET' && net === 'meta' && extra === 'check') return json(await checkMetaKeys());
+    if (method === 'GET' && extra === 'check') return json(net === 'meta' ? await checkMetaKeys() : await checkTiktokKeys());
     if (method === 'PUT' && net === 'meta') {
       const body = await req.json().catch(() => ({}));
       if (!(await selectMetaPage(String(body?.pageId || '')))) return fail(400, 'Page inconnue.');

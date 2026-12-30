@@ -1,40 +1,44 @@
 {
   "calls": [
     {
-      "method": "GET",
-      "path": "/graph/v27.0/123456789012345",
-      "q": {
-        "fields": "id,name",
-        "access_token": "123456789012345|wrong"
-      },
-      "body": {}
+      "method": "POST",
+      "path": "/tiktok/v2/oauth/token/",
+      "q": {},
+      "body": {
+        "client_key": "sbawtestkey",
+        "client_secret": "wrong",
+        "grant_type": "client_credentials"
+      }
     },
     {
-      "method": "GET",
-      "path": "/graph/v27.0/123456789012345",
-      "q": {
-        "fields": "id,name",
-        "access_token": "123456789012345|wrong"
-      },
-      "body": {}
+      "method": "POST",
+      "path": "/tiktok/v2/oauth/token/",
+      "q": {},
+      "body": {
+        "client_key": "sbawtestkey",
+        "client_secret": "wrong",
+        "grant_type": "client_credentials"
+      }
     },
     {
-      "method": "GET",
-      "path": "/graph/v27.0/123456789012345",
-      "q": {
-        "fields": "id,name",
-        "access_token": "123456789012345|good-secret"
-      },
-      "body": {}
+      "method": "POST",
+      "path": "/tiktok/v2/oauth/token/",
+      "q": {},
+      "body": {
+        "client_key": "sbawtestkey",
+        "client_secret": "goodsecret",
+        "grant_type": "client_credentials"
+      }
     },
     {
-      "method": "GET",
-      "path": "/graph/v27.0/123456789012345",
-      "q": {
-        "fields": "id,name",
-        "access_token": "123456789012345|good-secret"
-      },
-      "body": {}
+      "method": "POST",
+      "path": "/tiktok/v2/oauth/token/",
+      "q": {},
+      "body": {
+        "client_key": "sbawtestkey",
+        "client_secret": "goodsecret",
+        "grant_type": "client_credentials"
+      }
     }
   ],
   "errors": [],

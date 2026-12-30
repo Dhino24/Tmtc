@@ -144,6 +144,27 @@ async function tiktokToken(params: Record<string, string>) {
   return data as { access_token: string; expires_in: number; refresh_token: string; refresh_expires_in: number; open_id: string; scope: string };
 }
 
+/**
+ * Demande à TikTok si la Client key et le Client secret vont ensemble (jeton client).
+ * Seul « invalid_client » prouve des clés fausses : une app sans accès aux API de recherche
+ * reçoit « unauthorized_client » avec des clés justes. Si TikTok ne répond pas, on laisse essayer.
+ */
+export async function checkTiktokKeys(): Promise<{ ok: boolean; tiktok?: string }> {
+  const { key, secret } = tiktokKeys();
+  if (!key || !secret) return { ok: false };
+  let res: Response;
+  try {
+    res = await call(`${hosts().tiktok}/v2/oauth/token/`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', 'cache-control': 'no-cache' },
+      body: new URLSearchParams({ client_key: key, client_secret: secret, grant_type: 'client_credentials' }),
+    });
+  } catch { return { ok: true }; }
+  const data = await res.json().catch(() => ({}));
+  if (data?.error === 'invalid_client') return { ok: false, tiktok: String(data.error_description || data.error).split(secret).join('•••') };
+  return { ok: true };
+}
+
 /* ---------- Comptes enregistrés ---------- */
 
 export interface MetaPage { id: string; name: string; token: string; ig?: { id: string; username?: string } }
