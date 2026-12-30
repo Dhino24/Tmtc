@@ -298,12 +298,33 @@ async function connectMeta(code: string, redirectUri: string) {
       token: String(r.access_token),
       ig: r.instagram_business_account?.id ? { id: String(r.instagram_business_account.id), username: r.instagram_business_account.username } : undefined,
     }));
-  if (!pages.length) throw new ApiError('Aucune page Facebook reçue : pendant la connexion, cochez la page TMTC (et son compte Instagram).');
+  if (!pages.length) throw new ApiError(await noPagesReason(long.access_token));
   const previous = await metaConn();
   const keep = previous && pages.find((p) => p.id === previous.pageId);
   const pageId = keep?.id ?? (pages.find((p) => p.ig) ?? pages[0]).id;
   const conn: MetaConn = { pages, pageId, userExp: long.expires_in ? Date.now() + long.expires_in * 1000 : undefined, at: new Date().toISOString() };
   await social().setJSON('meta', conn);
+}
+
+/**
+ * Aucune page reçue : dit quel compte s'est connecté et ce qui manque.
+ * Sans pages_show_list accordée, le compte n'a pas de rôle sur l'application Meta (accès standard) ou a refusé l'autorisation ;
+ * avec elle, il ne gère pas la page ou ne l'a pas cochée dans la fenêtre Facebook.
+ */
+async function noPagesReason(token: string) {
+  let name = '';
+  let granted: string[] = [];
+  try { name = (await graph<{ name?: string }>('GET', 'me', { fields: 'name' }, token)).name || ''; } catch { /* nom facultatif */ }
+  try {
+    const perms = (await graph<{ data?: { permission: string; status: string }[] }>('GET', 'me/permissions', {}, token)).data ?? [];
+    granted = perms.filter((p) => p.status === 'granted').map((p) => p.permission);
+  } catch { /* liste facultative */ }
+  console.error('meta: aucune page', { granted });
+  const who = name ? `Le compte Facebook « ${name} »` : 'Ce compte Facebook';
+  if (!granted.includes('pages_show_list')) {
+    return `${who} n’a pas reçu l’accès aux pages. Il doit être Administrateur de l’application Meta (invitation acceptée sur developers.facebook.com), puis se reconnecter en acceptant toutes les autorisations.`;
+  }
+  return `${who} est bien connecté, mais aucune page n’a été autorisée. Connectez-vous avec le compte qui administre la page TMTC et, dans la fenêtre Facebook, cochez la page TMTC et son compte Instagram.`;
 }
 
 async function connectTiktok(code: string, redirectUri: string) {
